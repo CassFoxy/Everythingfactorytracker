@@ -10,6 +10,7 @@
   const seen = new WeakSet(),
     motion = matchMedia("(prefers-reduced-motion: reduce)");
   const burst = MiningFeedbackModel.createBurst({ render, clearView });
+  const reduced = () => globalThis.TEFISettings ? TEFISettings.effective() !== "standard" : motion.matches;
   function clearView() {
     for (const a of animations) a.cancel();
     animations = [];
@@ -21,7 +22,7 @@
     burst.clear();
   }
   function animate(node, frames, options) {
-    if (motion.matches || !node.animate) return;
+    if (reduced() || !node.animate) return;
     const a = node.animate(frames, options);
     animations.push(a);
     a.finished.then(
@@ -61,7 +62,7 @@
       card.append(row);
     }
     layer.append(card);
-    if (motion.matches) return;
+    if (reduced()) return;
     const swing = pick.cloneNode(true);
     swing.classList.add("mining-swing");
     swing
@@ -89,6 +90,7 @@
       ],
       { duration: 1300, fill: "forwards", easing: "ease-out" },
     );
+    if (globalThis.TEFISettings && !TEFISettings.get().particles) return;
     const impact = document.createElement("i");
     impact.className = "mining-impact";
     layer.append(impact);
@@ -113,6 +115,7 @@
     }
     const fact = MiningFeedbackModel.event(before, after, ORES);
     if (!fact || document.hidden) return;
+    try { globalThis.TEFIAudio?.play(fact.tier >= 2 ? "rare" : "mine"); } catch (_) {}
     burst.push(fact);
   }
   function start() {
@@ -144,6 +147,12 @@
     observer?.disconnect();
   });
   motion.addEventListener("change", () => {
+    if (latestFact && burst.snapshot().rewards.length) render(latestFact);
+    else clear();
+  });
+  window.addEventListener("tefi-preferences", () => {
+    // Preserve the current committed award text while cancelling/rebuilding decoration.
+    // This also handles a system-motion change arriving just after a mining commit.
     if (latestFact && burst.snapshot().rewards.length) render(latestFact);
     else clear();
   });

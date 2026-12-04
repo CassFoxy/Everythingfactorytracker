@@ -6,6 +6,7 @@
     effects = new Map(),
     motion = matchMedia("(prefers-reduced-motion: reduce)");
   let epoch = 0;
+  const mode = () => globalThis.TEFISettings?.effective() || (motion.matches ? "reduced" : "standard");
   const $ = (id) => document.getElementById(id);
   function blocked() {
     return (
@@ -31,6 +32,7 @@
     effects.clear();
   }
   function pulse(node, fact, priority = 0) {
+    if (mode() === "off" || (priority >= 1 && globalThis.TEFISettings && !TEFISettings.get().celebrations)) return;
     if (!node || blocked() || !node.getClientRects().length) return;
     const existing = effects.get(node);
     if (existing) {
@@ -56,8 +58,8 @@
         text.className = "factory-effect-label";
         text.textContent = fact.label;
         layer.append(text);
-        if (!motion.matches) {
-          for (let i = 0; i < (priority >= 1 ? 6 : 3); i++) {
+        if (mode() === "standard") {
+          for (let i = 0; i < (globalThis.TEFISettings && !TEFISettings.get().particles ? 0 : priority >= 1 ? 6 : 3); i++) {
             const p = document.createElement("i");
             p.style.setProperty("--spark", i);
             layer.append(p);
@@ -171,6 +173,7 @@
     seen.add(next);
     if (previous?.rebirthCount !== next.rebirthCount) {
       clear();
+      try { globalThis.TEFIAudio?.stop(); } catch (_) {}
       return;
     }
     sync(next);
@@ -186,6 +189,7 @@
           )
             continue;
           if (f.type === "activation" && f.kind !== "furnace") continue;
+          try { globalThis.TEFIAudio?.play(f.type === "activation" ? "ignition" : "output"); } catch (_) {}
           const label =
             f.type === "activation"
               ? "Ignition"
@@ -228,6 +232,7 @@
     )
       return;
     celebrated.add(token);
+    try { globalThis.TEFIAudio?.play(current.type); } catch (_) {}
     // GAME20 selected a new notice: an older celebration must not suppress it.
     effects.get(node)?.clear();
     pulse(
@@ -265,6 +270,7 @@
       if (!document.hidden && typeof save !== "undefined") sync(save);
     });
     motion.addEventListener("change", clear);
+    window.addEventListener("tefi-preferences", clear);
     window.addEventListener(
       "pagehide",
       () => {

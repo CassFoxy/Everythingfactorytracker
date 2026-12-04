@@ -48,3 +48,8 @@ Sequence: [40 ms](frame-40.webp) → [180 ms](frame-180.webp) → [700 ms](frame
 ## Deferred
 
 Audio, machine/Furnace animation consumers, new progression celebrations, world/grid rendering, public V2 migration and Roblox conversion. No new resources, rewards, odds, cooldowns or gameplay effects.
+
+
+## GAME26 preference integration
+
+The existing committed hook also supplies optional procedural audio. `TEFISettings.effective()` limits motion to Standard/Reduced/Off; preference changes clear active effects. Static information and GAME20 notifications remain available. Audio is independent of visual decoration, defaults off and never changes gameplay. See [GAME26 interfaces and persistence](../game26/README.md).

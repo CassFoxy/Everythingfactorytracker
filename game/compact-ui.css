@@ -1411,3 +1411,26 @@ summary .ui-icon {
 #notificationRegion .factory-effect i,.progress-block .factory-effect i { top:20px; }
 .factory-effect[data-effect="destroyed"] { border-color:#bc7fba; box-shadow:inset 0 0 18px #79507b30; }
 [data-production="active modifier"] { border-color:#9a814a; }
+/* GAME26: cosmetic controls and effective accessibility preferences. */
+.settings-content { width:min(560px,calc(100vw - 28px)); max-height:calc(100dvh - 32px); overflow-y:auto; box-sizing:border-box; }
+.settings-content fieldset { border:1px solid #765333; padding:14px; margin:14px 0; min-width:0; }
+.settings-content legend { color:#f3cf8b; font-weight:700; padding:0 6px; }
+.settings-content p { color:#d1bfa5; font-size:13px; line-height:1.5; }
+.settings-content label { display:block; margin:8px 0; }
+.settings-content .settings-toggle { display:flex; align-items:center; gap:10px; min-height:36px; }
+.settings-content input[type=checkbox] { width:20px; height:20px; accent-color:#c77d3f; }
+.settings-content input[type=range] { width:100%; min-height:32px; accent-color:#c77d3f; }
+.settings-content select { width:100%; min-height:40px; background:#29241d; color:#f4e2c6; border:1px solid #98734c; padding:6px; }
+.settings-content button { min-height:40px; white-space:normal; }
+.settings-content :focus-visible { outline:2px solid #ffce7a; outline-offset:3px; }
+html[data-feedback=reduced] .notification-card, html[data-feedback=off] .notification-card,
+html[data-feedback=reduced] #notificationRegion, html[data-feedback=off] #notificationRegion,
+html[data-celebrations=false] #notificationRegion { animation:none !important; }
+html[data-feedback=reduced] *, html[data-feedback=off] * { scroll-behavior:auto !important; }
+html[data-feedback=reduced] *, html[data-feedback=reduced] *::before, html[data-feedback=reduced] *::after,
+html[data-feedback=off] *, html[data-feedback=off] *::before, html[data-feedback=off] *::after { animation:none !important; transition:none !important; }
+html[data-feedback=reduced] .notice-icon, html[data-feedback=off] .notice-icon,
+html[data-celebrations=false] .notice-icon,
+html[data-feedback=reduced] .notice-timer, html[data-feedback=off] .notice-timer { animation:none !important; }
+html[data-feedback=off] .factory-effect { display:none; }
+html[data-feedback=reduced] .progress-fill, html[data-feedback=off] .progress-fill { transition:none; }
