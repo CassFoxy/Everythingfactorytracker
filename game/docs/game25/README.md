@@ -44,3 +44,8 @@ The suite now contains 23 JavaScript syntax checks, 611 Node tests (15 added her
 Additional genuine captures: [Miner](miner.webp), [Polisher](polisher.webp), [Refiner destruction/Dust](refiner-destruction.webp), [Refiner survivor](refiner-survivor.webp), [achievement](achievement.webp), [grouped milestones](milestone.webp), [Factory Level](level.webp). Browser animation frames at [100 ms](frame-100.webp), [450 ms](frame-450.webp) and [850 ms](frame-850.webp) use paused Web Animations at those offsets; gameplay timing is not altered by the renderer.
 
 Review findings: desktop document height stays within the viewport; short screens use the existing internal Factory scroll to reach processing controls. Tablet/mobile retain their existing layout and ordinary scrolling. Completion labels remain above action controls; overlays are pointer-transparent. No duplicate IDs, horizontal overflow or browser errors were observed in the focused checks. Reduced motion retains static labels and progress with no moving factory particles. Screenshots were saved at native viewport resolution and converted to WebP for repository size.
+
+
+## GAME26 preference integration
+
+The existing committed hook also supplies optional procedural audio. `TEFISettings.effective()` limits motion to Standard/Reduced/Off; preference changes clear active effects. Static information and GAME20 notifications remain available. Audio is independent of visual decoration, defaults off and never changes gameplay. See [GAME26 interfaces and persistence](../game26/README.md).

@@ -4,13 +4,17 @@ The 20 authoritative `ORES` entries now form a tier-ordered discovery book with 
 
 V1-121, V1-122, V1-123 and V1-125 are complete for base ores, subject to the implementation PR's final full regression/CI verification. V1-225's base Collection interface scope is complete; broader future variants are not activated. V1-124 mutations, rewards, relics and public V2 remain deferred.
 
+## GAME26 — Player Settings, Accessibility and Audio
+
+Browser-local cosmetic preferences now provide an accessible Settings panel, Standard/Reduced/Off feedback, particle/celebration switches and optional original procedural sound. Sound defaults off; system reduced motion limits Standard. Preferences never enter gameplay saves. Committed GAME24/25 hooks and GAME20 presentation tokens provide bounded, throttled audio without a second queue. See [API, persistence and verification](docs/game26/README.md). Local verification: 28 syntax checks, 629 Node tests and 171 Chromium scenarios, including seven viewports. The final PR CI run is required for acceptance; background music and gameplay settings remain deferred.
+
 ## GAME25 — Factory Production Animations and Progression Celebrations
 
-Cosmetic Furnace ignition/completion, captured-cycle progress, machine activity and committed output feedback extend GAME24. GAME20's displayed achievement, canonical milestone, Factory Level and Rebirth notices receive bounded celebrations without a second queue. Reduced motion, recovery/modal precedence and hidden-tab cleanup preserve accessibility and long-running production. Legacy modifiers receive truthful static status only. No gameplay or save fields change. See [API and verification](docs/game25/README.md); final full-suite and CI results are required before acceptance. Audio, conveyors and world-resource movement remain deferred.
+Cosmetic Furnace ignition/completion, captured-cycle progress, machine activity and committed output feedback extend GAME24. GAME20's displayed achievement, canonical milestone, Factory Level and Rebirth notices receive bounded celebrations without a second queue. Reduced motion, recovery/modal precedence and hidden-tab cleanup preserve accessibility and long-running production. Legacy modifiers receive truthful static status only. No gameplay or save fields change. See [API and verification](docs/game25/README.md); final full-suite and CI results are required before acceptance. GAME26 adds optional audio; conveyors and world-resource movement remain deferred.
 
 ## GAME24 — Mining Animations and Visual Feedback
 
-Manual mining now has a commit-only cosmetic adapter: the performing Pickaxe swings, a local impact uses tier-sensitive particles, and floating UI02 resource/material icons show exact committed quantities. Rapid clicks aggregate within one transient burst; one expiry timer, at most ten particles and two Web Animations keep work bounded. Reduced motion retains readable static awards. Recovery, reset, Rebirth, hidden tabs and page exit clear obsolete effects. No gameplay RNG, rates, durability, save fields or progression change. See [API and visual verification](docs/game24/README.md). GAME25 extends this foundation to machine/Furnace feedback and progression celebrations; audio remains deferred.
+Manual mining now has a commit-only cosmetic adapter: the performing Pickaxe swings, a local impact uses tier-sensitive particles, and floating UI02 resource/material icons show exact committed quantities. Rapid clicks aggregate within one transient burst; one expiry timer, at most ten particles and two Web Animations keep work bounded. Reduced motion retains readable static awards. Recovery, reset, Rebirth, hidden tabs and page exit clear obsolete effects. No gameplay RNG, rates, durability, save fields or progression change. See [API and visual verification](docs/game24/README.md). GAME25 extends this foundation to machine/Furnace feedback and progression celebrations; GAME26 adds optional procedural audio.
 
 ## GAME23 — Six-Achievement Consolidation
 
@@ -2341,12 +2345,15 @@ Prevent simultaneous notifications from overlapping or becoming unreadable.
 
 ---
 
-# Settings — unresolved catalogue
+# Settings — cosmetic activation; gameplay catalogue deferred
 
 ## V1-200 — Settings Framework
 
 **Priority:** P4
-**Status:** ⚪ NOT STARTED
+**Status:** ✅ COMPLETE — GAME26 cosmetic scope
+
+
+GAME26 implements the bounded cosmetic Settings package; see [verification](docs/game26/README.md). Gameplay-affecting preferences remain separately gated.
 
 ---
 
@@ -2360,14 +2367,20 @@ Prevent simultaneous notifications from overlapping or becoming unreadable.
 ## V1-202 — Visual/Performance Settings
 
 **Priority:** P4
-**Status:** 🟣 DESIGN REQUIRED
+**Status:** ✅ COMPLETE — GAME26 cosmetic scope
+
+
+GAME26 implements the bounded cosmetic Settings package; see [verification](docs/game26/README.md). Gameplay-affecting preferences remain separately gated.
 
 ---
 
 ## V1-203 — Settings Persistence
 
 **Priority:** P4
-**Status:** ⚪ NOT STARTED
+**Status:** ✅ COMPLETE — GAME26 cosmetic scope
+
+
+GAME26 implements the bounded cosmetic Settings package; see [verification](docs/game26/README.md). Gameplay-affecting preferences remain separately gated.
 
 ---
 
@@ -2535,7 +2548,10 @@ Allow easy inspection of current save/state during development.
 ## V1-232 — Settings Interface
 
 **Priority:** P4
-**Status:** ⚪ NOT STARTED
+**Status:** ✅ COMPLETE — GAME26 cosmetic scope
+
+
+GAME26 implements the bounded cosmetic Settings package; see [verification](docs/game26/README.md). Gameplay-affecting preferences remain separately gated.
 
 ---
 

@@ -27,6 +27,7 @@
   <div class="cash-block"><span class="eyebrow">Available Cash</span><strong id="cash" title="Cash">$0</strong></div>
  </header>
  <nav class="secondary-nav" aria-label="Progress and tools">
+  <button id="settingsButton" data-ui-icon="settings">Settings</button>
   <button onclick="openStats()">📊 Statistics</button>
   <button id="milestonesButton" onclick="openMilestones()">🏆 Milestones <span id="milestoneCount">0</span></button>
   <button id="achievementsButton" hidden onclick="openAchievements()">🏅 Achievements <span id="achievementCount">0</span>/<span id="achievementTotal">0</span></button>
@@ -442,6 +443,36 @@
 <script src="ores.js"></script><script src="achievement-model.js"></script>
 <script src="collection-model.js"></script><script src="milestone-model.js"></script><script src="notification-model.js"></script><script src="notifications.js"></script><script src="game.js"></script><script src="milestone-ui.js"></script><script src="collection-ui.js"></script>
 <script src="achievement-ui.js"></script><script src="compact-ui.js"></script><script src="mining-feedback-model.js"></script><script src="mining-feedback.js"></script>
+<div id="settingsModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" style="display:none">
+ <div class="modal-content settings-content">
+  <button id="settingsClose" class="close-button" aria-label="Close Settings">×</button>
+  <h2 id="settingsTitle">Player Settings</h2>
+  <p>Personalise feedback on this browser. These settings never change your factory or rewards.</p>
+  <fieldset><legend>Audio</legend>
+   <label class="settings-toggle"><input id="settingsSound" type="checkbox"> Enable sound effects</label>
+   <p>Original, short effects. Off by default; no background music.</p>
+   <label for="settingsVolume">Effects volume <output id="settingsVolumeValue" for="settingsVolume">25%</output></label>
+   <input id="settingsVolume" type="range" min="0" max="100" step="1" value="25">
+   <button id="settingsPreview" disabled>Preview sound</button>
+   <p id="settingsAudioStatus" role="status">Sound effects are off.</p>
+  </fieldset>
+  <fieldset><legend>Visual feedback</legend>
+   <label for="settingsAnimation">Animation intensity</label>
+   <select id="settingsAnimation"><option value="standard">Standard</option><option value="reduced">Reduced</option><option value="off">Off</option></select>
+   <p id="settingsMotionStatus"></p>
+   <label class="settings-toggle"><input id="settingsParticles" type="checkbox" checked> Decorative particles</label>
+   <label class="settings-toggle"><input id="settingsCelebrations" type="checkbox" checked> Progression celebrations</label>
+   <p>These switches control decoration. Notifications, balances and processing progress remain visible.</p>
+  </fieldset>
+  <fieldset><legend>General</legend>
+   <button id="settingsDefaults">Restore default cosmetic preferences</button>
+   <p>Resets only these preferences, including turning sound off. Your gameplay save is untouched.</p>
+   <p id="settingsStorageStatus" role="status"></p>
+  </fieldset>
+ </div>
+</div>
+<script src="preferences-model.js"></script><script src="player-settings.js"></script>
+<script src="audio-feedback-model.js"></script><script src="audio-feedback.js"></script>
 <script src="factory-feedback-model.js"></script>
 <script src="factory-feedback.js"></script>
 </body></html>

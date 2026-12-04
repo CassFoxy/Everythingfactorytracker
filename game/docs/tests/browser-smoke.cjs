@@ -6,7 +6,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const http = require("node:http");
 const root = path.resolve(__dirname, "../..");
-const files = new Map(["index.html", "game.js", "ores.js", "style.css", "compact-ui.css", "compact-ui.js", "notification-model.js", "notifications.js", "milestone-model.js", "milestone-ui.js", "collection-model.js", "collection-ui.js", "achievement-model.js", "achievement-ui.js", "mining-feedback-model.js", "mining-feedback.js", "factory-feedback-model.js", "factory-feedback.js"].map(name =>
+const files = new Map(["index.html", "game.js", "ores.js", "style.css", "compact-ui.css", "compact-ui.js", "notification-model.js", "notifications.js", "milestone-model.js", "milestone-ui.js", "collection-model.js", "collection-ui.js", "achievement-model.js", "achievement-ui.js", "mining-feedback-model.js", "mining-feedback.js", "factory-feedback-model.js", "factory-feedback.js", "preferences-model.js", "player-settings.js", "audio-feedback-model.js", "audio-feedback.js"].map(name =>
     ["/" + name, fs.readFileSync(path.join(root, name))]));
 for (const name of fs.readdirSync(path.join(root, 'assets/ui'))) {
     files.set('/assets/ui/' + name, fs.readFileSync(path.join(root, 'assets/ui', name)));
@@ -152,6 +152,104 @@ const defaults=createDefaultSave();for(const key of furnaceLegacyKeys())state[ke
 
 
 
+
+        // GAME26: the cosmetic record is independent of gameplay persistence.
+        for(const [width,height] of [[2560,1440],[1920,1080],[1366,768],[1280,720],[1280,600],[768,1024],[390,844]]) {
+            const app=await session(null,true),{page}=app;await page.setViewportSize({width,height});
+            const original=await page.evaluate(()=>JSON.stringify(save));
+            assert.equal(await page.evaluate(()=>localStorage.getItem(PreferencesModel.key)),null);
+            await page.locator('#settingsButton').click();
+            assert.equal(await page.evaluate(()=>document.activeElement.id),'settingsClose');
+            await page.keyboard.press('Shift+Tab');assert.equal(await page.evaluate(()=>document.activeElement.id),'settingsDefaults');
+            await page.keyboard.press('Tab');assert.equal(await page.evaluate(()=>document.activeElement.id),'settingsClose');
+            await page.locator('#settingsAnimation').selectOption('off');
+            assert.equal(await page.evaluate(()=>TEFISettings.effective()),'off');
+            await page.emulateMedia({reducedMotion:'reduce'});await page.locator('#settingsAnimation').selectOption('standard');
+            assert.equal(await page.evaluate(()=>TEFISettings.effective()),'reduced');assert.match(await page.locator('#settingsMotionStatus').textContent(),/feedback: reduced/);
+            assert.equal(await page.evaluate(()=>JSON.stringify(save)),original);
+            assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+            if(width>=1280)assert.equal(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+1),true);
+            assert.equal(await page.evaluate(()=>{const ids=[...document.querySelectorAll('[id]')].map(n=>n.id);return new Set(ids).size===ids.length}),true);
+            if(process.env.TEFI_UI_SCREENSHOTS){fs.mkdirSync(process.env.TEFI_UI_SCREENSHOTS,{recursive:true});await page.locator('#settingsClose').focus();await page.screenshot({path:path.join(process.env.TEFI_UI_SCREENSHOTS,`settings-${width}x${height}.png`)});}
+            await page.keyboard.press('Escape');assert.equal(await page.evaluate(()=>document.activeElement.id),'settingsButton');
+            await page.reload();assert.equal(await page.evaluate(()=>TEFISettings.get().animation),'standard');
+            assert.equal(await page.evaluate(()=>TEFIAudio.snapshot().activated),false);
+            assert.deepEqual(app.errors,[]);await app.context.close();console.log(`PASS GAME26 Settings ${width}x${height}: layout, focus, reduced motion, persistence and unchanged gameplay.`);
+        }
+        {
+            const app=await session(null,true),{page}=app;
+            await page.evaluate(()=>{
+                window.audioStarts=0;window.audioContexts=0;
+                window.AudioContext=class {
+                    constructor(){audioContexts++;this.state='running';this.currentTime=0;this.destination={}}
+                    resume(){this.state='running';return Promise.resolve()}
+                    suspend(){this.state='suspended';return Promise.resolve()}
+                    close(){this.state='closed';return Promise.resolve()}
+                    createGain(){return {gain:{setValueAtTime(){},linearRampToValueAtTime(){}},connect(){},disconnect(){}}}
+                    createOscillator(){return {frequency:{setValueAtTime(){},exponentialRampToValueAtTime(){}},connect(){},disconnect(){},start(){audioStarts++},stop(){}}}
+                };
+            });
+            await page.evaluate(()=>mineDevelopmentOre());assert.equal(await page.evaluate(()=>audioStarts),0);
+            await page.locator('#settingsButton').click();await page.locator('#settingsSound').check();
+            await page.locator('#settingsPreview').click();assert.equal(await page.evaluate(()=>audioStarts),1);
+            await page.locator('#settingsVolume').fill('40');assert.equal(await page.evaluate(()=>TEFIAudio.snapshot().active),0);
+            await page.locator('#settingsClose').click();
+            await page.evaluate(()=>{TEFINotifications.clear();window.write26=Storage.prototype.setItem;Storage.prototype.setItem=()=>{throw Error('quota')};mineDevelopmentOre()});
+            assert.equal(await page.evaluate(()=>audioStarts),1);assert.equal(await page.evaluate(()=>!!pendingDevelopmentWrite),true);
+            await page.evaluate(()=>{Storage.prototype.setItem=write26;retryDevelopmentWrite()});
+            assert.equal(await page.evaluate(()=>audioStarts),2);
+            await page.evaluate(()=>retryDevelopmentWrite());assert.equal(await page.evaluate(()=>audioStarts),2);
+            await page.waitForTimeout(160);
+            await page.evaluate(()=>{TEFISettings.set({animation:'off'});TEFINotifications.clear();mineDevelopmentOre()});
+            assert.equal(await page.evaluate(()=>audioStarts),3);assert.equal(await page.locator('.mining-particle').count(),0);
+            assert.equal(await page.evaluate(()=>TEFIMiningFeedback.snapshot().activeAnimations),0);assert.ok(await page.locator('.mining-reward').count()>0);
+            await page.evaluate(()=>TEFISettings.set({particles:false}));assert.ok(await page.locator('.mining-reward').count()>0);
+            await page.locator('#settingsButton').click();await page.locator('#settingsSound').uncheck();
+            assert.equal(await page.evaluate(()=>TEFIAudio.snapshot().active),0);
+            await page.locator('#settingsDefaults').click();assert.deepEqual(await page.evaluate(()=>TEFISettings.get()),await page.evaluate(()=>PreferencesModel.defaults()));
+            await page.locator('#settingsClose').click();
+            await page.evaluate(()=>{window.write26=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k===PreferencesModel.key)throw Error('settings quota');return write26.call(this,k,v)}});
+            await page.locator('#settingsButton').click();await page.locator('#settingsAnimation').selectOption('off');
+            assert.match(await page.locator('#settingsStorageStatus').textContent(),/visit only/);await page.locator('#settingsClose').click();
+            await page.evaluate(()=>mineDevelopmentOre());assert.equal(await page.evaluate(()=>!!pendingDevelopmentWrite),false);
+            await page.evaluate(()=>{Storage.prototype.setItem=write26;localStorage.setItem(PreferencesModel.key,'broken')});
+            const saved=await page.evaluate(()=>localStorage.getItem(SAVE_KEY));await page.reload();
+            assert.equal(await page.evaluate(()=>localStorage.getItem(SAVE_KEY)),saved);assert.equal(await page.evaluate(()=>recoveryState.active),false);
+            assert.equal(await page.evaluate(()=>localStorage.getItem(PreferencesModel.key)),'broken');
+            assert.equal(await page.evaluate(()=>TEFIAudio.snapshot().activated),false);
+            assert.deepEqual(app.errors,[]);await app.context.close();console.log('PASS GAME26 instrumented audio: explicit enable/preview, volume/mute, failed write/exact retry, Off mode, defaults, blocked/corrupt preferences and silent reload.');
+        }
+        {
+            const app=await session(null,true),{page}=app;
+            await page.evaluate(()=>{window.soundEvents=[];window.originalAudio26=TEFIAudio;window.TEFIAudio={...TEFIAudio,play:name=>{soundEvents.push(name);return true}};developmentCommand(n=>{n.inventory.stone=20});TEFINotifications.clear()});
+            await page.locator('#ui-factory-furnace').click();
+            await page.evaluate(()=>{prepareCanonicalSmelt(furnaceRawLot('stone',1),1);confirmSmelt()});
+            assert.ok((await page.evaluate(()=>soundEvents)).includes('ignition'));
+            await page.evaluate(()=>{soundEvents=[];testNow+=10000;advanceCanonicalFurnace(testNow)});
+            assert.deepEqual(await page.evaluate(()=>soundEvents),[]);
+            await page.evaluate(()=>advanceCanonicalFurnace(testNow));
+            assert.ok((await page.evaluate(()=>soundEvents)).includes('output'));
+            await page.evaluate(()=>{TEFINotifications.clear();soundEvents=[];addDeveloperCash(1000000);prepareDevelopmentRebirth();confirmDevelopmentRebirth()});
+            await page.waitForFunction(()=>soundEvents.includes('rebirth'));
+            await page.evaluate(()=>{TEFINotifications.clear();soundEvents=[];developmentCommand(n=>{n.factoryXP=10000000000;n.achievementStats.totalOresMined=1000;prepareDevelopmentProgress(n)})});
+            while(await page.evaluate(()=>!!TEFINotifications.snapshot().current)) {
+                const current=await page.evaluate(()=>TEFINotifications.snapshot().current.type);
+                if(['achievement','milestone','level'].includes(current)) {
+                    assert.ok((await page.evaluate(()=>soundEvents)).includes(current));
+                    const count=await page.evaluate(()=>soundEvents.length);
+                    await page.evaluate(()=>TEFIFactoryFeedback.notice(TEFINotifications.snapshot().current,document.getElementById('notificationRegion')));
+                    assert.equal(await page.evaluate(()=>soundEvents.length),count);
+                }
+                await page.locator('#notificationDismiss').click();
+            }
+            const types=await page.evaluate(()=>soundEvents);for(const t of ['achievement','milestone','level'])assert.ok(types.includes(t));
+            await page.evaluate(()=>{soundEvents=[];Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'));mineDevelopmentOre();delete document.hidden;document.dispatchEvent(new Event('visibilitychange'))});
+            assert.deepEqual(await page.evaluate(()=>soundEvents),[]);
+            await page.evaluate(()=>{window.TEFIAudio=originalAudio26;showSaveRecovery(saveLoadError('VALIDATION_ERROR','GAME26 test'))});
+            assert.equal(await page.evaluate(()=>TEFIAudio.snapshot().active),0);
+            assert.deepEqual(app.errors,[]);await app.context.close();console.log('PASS GAME26 committed Furnace activation/output, Rebirth, grouped achievement/milestone/level audio hooks, no notice replay, hidden-tab suppression and recovery.');
+        }
+        if(process.env.TEFI_SMOKE_SCOPE==='game26')return;
 
         // GAME25: genuine committed cycles, presentation-only progress and exact retry.
         if(process.env.TEFI_SMOKE_SCOPE!=="game25extra")
