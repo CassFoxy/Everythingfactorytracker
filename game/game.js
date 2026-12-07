@@ -3126,6 +3126,7 @@ function closeInventory(){
 }
 
           function openStats(){
+    if(typeof StatisticsView!=="undefined"){StatisticsView.open();return;}
     renderDevelopmentStatistics();
 
     document.getElementById(
@@ -3136,6 +3137,7 @@ function closeInventory(){
 }
 
 function closeStats(){
+    if(typeof StatisticsView!=="undefined"){StatisticsView.close();return;}
 
     document.getElementById(
         "statsModal"
@@ -5636,29 +5638,9 @@ function accountDevelopmentTransition(before,next){
 
 let developmentStatisticsScope="lifetime";
 function renderDevelopmentStatistics(scope=developmentStatisticsScope){
-    const panel=document.getElementById("gameplayStatistics");panel.hidden=!isMinerDevelopment();if(!isMinerDevelopment())return;
-    if(!["lifetime","thisRebirth"].includes(scope))return;developmentStatisticsScope=scope;
-    const stats=save.statistics,g=stats[scope].gameplay,container=document.getElementById("statisticsGroups");container.innerHTML="";
-    document.getElementById("statisticsLifetime").disabled=scope==="lifetime";document.getElementById("statisticsRebirth").disabled=scope==="thisRebirth";
-    document.getElementById("statisticsCoverage").textContent="New counters: observations since GAME19 tracking began ("+new Date(stats.coverage.startedAtMs).toISOString()+"). Earlier activity is unknown. Polished output: "+(stats.coverage.polished==="from-start"?"tracked from this save’s start.":"retained GAME09 observations; not reset at GAME19 activation.")+" Play time and challenge tracking are unavailable pending policy/consumer approval.";
-    const fmt=n=>n.toLocaleString("en-US",{maximumFractionDigits:20});
-    function group(title,headers,rows,open=false){const details=document.createElement("details");details.className="statistics-group";details.open=open;const summary=document.createElement("summary");summary.textContent=title;details.appendChild(summary);const table=document.createElement("table"),head=document.createElement("tr");for(const h of headers){const th=document.createElement("th");th.textContent=h;head.appendChild(th);}table.appendChild(head);for(const values of rows){const row=document.createElement("tr");for(const value of values){const cell=document.createElement("td");cell.textContent=typeof value==="number"?fmt(value):typeof value==="string"&&/^[0-9]+(\.[0-9]+)?$/.test(value)?value.split(".").map((part,index)=>index?part:part.replace(/\B(?=(\d{3})+(?!\d))/g,",")).join("."):value;row.appendChild(cell);}table.appendChild(row);}details.appendChild(table);container.appendChild(details);}
-    const sum=m=>Object.values(m).reduce((a,b)=>a+BigInt(b),0n);
-    const label=k=>k.replace(/([a-z])([A-Z])/g,"$1 $2").replace(/^./,c=>c.toUpperCase());
-    group("Overview — "+(scope==="lifetime"?"observed lifetime":"this Rebirth"),["Record","Value"],[["Current Cash",save.cash],["Actual Factory XP",save.factoryXP],["Factory Level",save.factoryLevel],["Rebirth count (permanent)",save.rebirthCount],["Manual clicks",g.manualClicks],["Resources gathered (ores, Stone, materials)",(sum(g.manualOutput)+sum(g.minerOutput)+sum(g.materials)).toLocaleString("en-US")],["Collection discoveries",Object.values(save.oreCollection).filter(n=>n>0).length]],true);
-    group("Cash and economy",["Source","Cash"],[["Furnace earnings",g.cashEarned],["Testing Furnace earnings (included above)",g.testingCashEarned],["Actual spending",g.cashSpent],["Resale refunds",g.cashRefunded],["Developer grants (excluded from earnings)",g.developerCashGranted],...Object.entries(g.spending).map(([k,v])=>["Spent: "+label(k),v]),...Object.entries(g.refunds).map(([k,v])=>["Refund: "+label(k),v])]);
-    group("Manual mining",["Resource","Base after substitution","Duplicates","Awarded"],GameplayStatisticsModel.rawIds.map(id=>[developmentOre(id).name,g.manualBase[id],g.manualDuplicates[id],g.manualOutput[id]]));
-    group("Automated Miner output",["Resource","Tier","Awarded"],GameplayStatisticsModel.rawIds.map(id=>[developmentOre(id).name,developmentOre(id).tier,g.minerOutput[id]]));
-    group("Materials (not ores)",["Material","Obtained"],Object.entries(g.materials));
-    group("Polisher output — established coverage",["Ore","Polished quantity"],ORE_KEYS.map(id=>[developmentOre(id).name,stats[scope].polishedOutput[id]]));
-    const refined=[];for(const id of ORE_KEYS)for(let n=1;n<=15;n++)if(g.refineAttempts[id][n-1])refined.push([developmentOre(id).name+" · pass "+n,g.refineAttempts[id][n-1],g.refineSurvived[id][n-1],g.refineDestroyed[id][n-1]]);
-    group("Refiner processing",["Ore / attempted pass","Attempts","Survived","Destroyed"],refined.length?refined:[["No observed attempts",0,0,0]]);
-    const sales=[];for(const stage of ["raw","polished","refined"])for(const [id,entry] of Object.entries(g.sales[stage]))for(const [i,c] of (stage==="refined"?entry:[entry]).entries())if(c.amount)sales.push([developmentOre(id).name+" · "+stage+(stage==="refined"?" "+(i+1):""),c.amount,c.cash]);
-    group("Furnace sales",["Resource / stage / count","Sold","Credited Cash"],sales.length?sales:[["No observed sales",0,0]]);
-    group("Gameplay Factory XP",["Source","Actual XP earned"],[["Manual mining",g.xpManual],["Automated Miner",g.xpMiner],["Furnace processing",g.xpFurnace]]);
-    group("Stardust and Gem Dust",["Record","Amount"],[["Stardust balance",save.stardust],["Rebirth Stardust earned",g.stardustRebirthEarned],["Perk Stardust spent",g.stardustPerksSpent],["Perk purchase transactions",g.perkPurchases],["Gem Dust balance",save.gemDust],["Refiner Gem Dust earned",g.gemDustEarned]]);
-    group("Rebirth history — latest 100 observed completions",["Sequence / UTC completion","Cash basis","Gain level","Award"],stats.rebirthHistory.slice().reverse().map(h=>[h.sequence+" · "+new Date(h.completedAtMs).toISOString(),h.cashBasis,h.gainLevel,h.award]));
-    group("Personal bests — observed since tracking began",["Record","Best"],Object.entries(stats.bests).map(([k,v])=>[label(k),v]));
+    if(!["lifetime","thisRebirth"].includes(scope))return;
+    developmentStatisticsScope=scope;
+    if(typeof StatisticsView!=="undefined")StatisticsView.render(save,scope);
 }
 
 // GAME21-FIX / Issue #63: canonical-only interpretation; no public V2 conversion.

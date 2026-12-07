@@ -210,7 +210,7 @@
 
         <button class="close-button" onclick="closeStats()" aria-label="Close">×</button>
 
-        <h2 id="statsModalTitle">📊 Statistics</h2><section id="gameplayStatistics" hidden><p id="statisticsCoverage"></p><div class="statistics-switch"><button id="statisticsLifetime" onclick="renderDevelopmentStatistics('lifetime')">Lifetime observations</button><button id="statisticsRebirth" onclick="renderDevelopmentStatistics('thisRebirth')">This Rebirth</button></div><div id="statisticsGroups"></div></section><h3>Established legacy counters (original coverage)</h3>
+        <h2 id="statsModalTitle">📊 Statistics</h2><section id="gameplayStatistics" hidden><p id="statisticsCoverage"></p><div class="statistics-switch"><button id="statisticsLifetime" onclick="renderDevelopmentStatistics('lifetime')">Lifetime observations</button><button id="statisticsRebirth" onclick="renderDevelopmentStatistics('thisRebirth')">This Rebirth</button></div><h3>Current balances &amp; permanent progression</h3><div id="statisticsBalances" class="statistics-cards"></div><h3 id="statisticsScopeTitle"></h3><div id="statisticsOverview" class="statistics-cards"></div><p class="statistics-note">Abbreviated cards expose exact recorded values in their accessible labels and hover details. Tables show exact values.</p><div id="statisticsGroups"></div></section><details id="statisticsEstablished"><summary>Established resource counters (original coverage)</summary><p>These retained counters keep their original coverage and do not change with the selected observation scope.</p>
 
         
 
@@ -248,6 +248,7 @@
             <span id="tier4Ores">0</span>
         </div>
 
+    </details>
     </div>
 
 </div>
@@ -475,4 +476,5 @@
 <script src="audio-feedback-model.js"></script><script src="audio-feedback.js"></script>
 <script src="factory-feedback-model.js"></script>
 <script src="factory-feedback.js"></script>
+<script src="statistics-model.js"></script><script src="statistics-ui.js"></script>
 </body></html>

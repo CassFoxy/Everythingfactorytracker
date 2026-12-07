@@ -1434,3 +1434,29 @@ html[data-celebrations=false] .notice-icon,
 html[data-feedback=reduced] .notice-timer, html[data-feedback=off] .notice-timer { animation:none !important; }
 html[data-feedback=off] .factory-effect { display:none; }
 html[data-feedback=reduced] .progress-fill, html[data-feedback=off] .progress-fill { transition:none; }
+/* GAME27: observational Statistics, with exact values and stable internal navigation. */
+#statsModal { padding:14px 0; box-sizing:border-box; }
+#statsModal .modal-content { width:min(1080px,calc(100vw - 28px)); max-width:1080px; max-height:calc(100dvh - 28px); margin:0 auto; box-sizing:border-box; overflow-y:auto; }
+#statsModal h3 { margin:18px 0 10px; color:#edc78b; }
+#statisticsCoverage { padding:12px; border:1px solid #776047; background:#211f1a; line-height:1.5; font-size:12px; color:#d8c8ad; }
+.statistics-switch { display:flex; gap:8px; flex-wrap:wrap; }
+.statistics-switch button[aria-pressed=true] { opacity:1; background:#7a4927; color:#ffe0a6; border-color:#e1aa61; }
+.statistics-cards { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; }
+#statisticsOverview { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.statistics-card { position:relative; min-width:0; border:1px solid #745333; background:linear-gradient(135deg,#2d2920,#1d201b); padding:12px; }
+.statistics-card svg { width:28px; height:28px; float:right; }
+.statistics-card h4 { font-size:12px; margin:0 0 8px; color:#d9c8ac; min-height:28px; }
+.statistics-card abbr { display:block; color:#f3cd80; font:700 20px ui-monospace,monospace; overflow-wrap:anywhere; text-decoration:none; }
+.statistics-card small { display:block; margin-top:6px; color:#c7b99d; font-size:11px; line-height:1.4; }
+#statsModal .statistics-group { border:1px solid #6d5036; padding:8px 12px; margin:10px 0; background:#211f19; }
+#statsModal .statistics-group .statistics-group { background:#191b17; }
+#statsModal summary { cursor:pointer; padding:8px 0; color:#e6c694; font-weight:700; }
+#statsModal .statistics-table { max-width:100%; overflow:auto; }
+#statsModal table { width:100%; table-layout:auto; border-collapse:collapse; font-size:12px; }
+#statsModal td,#statsModal th { padding:9px; text-align:left; vertical-align:top; border-bottom:1px solid #514634; overflow-wrap:anywhere; min-width:80px; }
+#statsModal th:first-child { width:auto; min-width:125px; }
+#statsModal thead { color:#e2c88e; background:#30291e; }
+.statistics-note,.statistics-empty,#statisticsEstablished p { color:#c4b99f; font-size:12px; line-height:1.5; }
+#statsModal :focus-visible { outline:2px solid #efbd74; outline-offset:3px; }
+@media(max-width:800px){.statistics-cards,#statisticsOverview{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:520px){.statistics-card{padding:9px;}.statistics-card abbr{font-size:17px;}.statistics-card svg{width:22px;height:22px;}#statsModal .statistics-group{padding:6px;}}

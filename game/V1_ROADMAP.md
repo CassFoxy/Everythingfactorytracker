@@ -4,6 +4,10 @@ The 20 authoritative `ORES` entries now form a tier-ordered discovery book with 
 
 V1-121, V1-122, V1-123 and V1-125 are complete for base ores, subject to the implementation PR's final full regression/CI verification. V1-225's base Collection interface scope is complete; broader future variants are not activated. V1-124 mutations, rewards, relics and public V2 remain deferred.
 
+## GAME27 — Statistics Dashboard and Progress Tracking
+
+The existing GAME19 observations now have a read-only UI02 dashboard: separate current/permanent cards, Lifetime/This Rebirth scopes, expandable source/tier/pass tables, exact recorded currency, UTC history and observed bests. Cached rendering preserves expanded sections and keyboard focus. Historical coverage and unavailable play-time/challenge consumers stay explicit. See [presentation contract and verification](docs/game27/README.md). V1-150–156 producer/accounting status is unchanged; no new counters or gameplay-save fields are added.
+
 ## GAME26 — Player Settings, Accessibility and Audio
 
 Browser-local cosmetic preferences now provide an accessible Settings panel, Standard/Reduced/Off feedback, particle/celebration switches and optional original procedural sound. Sound defaults off; system reduced motion limits Standard. Preferences never enter gameplay saves. Committed GAME24/25 hooks and GAME20 presentation tokens provide bounded, throttled audio without a second queue. See [API, persistence and verification](docs/game26/README.md). Local verification: 28 syntax checks, 629 Node tests and 171 Chromium scenarios, including seven viewports. The final PR CI run is required for acceptance; background music and gameplay settings remain deferred.
@@ -2527,7 +2531,10 @@ Allow easy inspection of current save/state during development.
 ## V1-229 — Statistics Interface
 
 **Priority:** P4
-**Status:** 🟠 IN PROGRESS
+**Status:** ✅ COMPLETE — GAME27 private Statistics interface
+
+
+See [GAME27 verification](docs/game27/README.md); final PR CI is the acceptance gate. This does not complete gated statistics producers.
 
 ---
 

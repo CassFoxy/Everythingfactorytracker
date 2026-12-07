@@ -472,7 +472,7 @@ Planned examples and future-expansion lists are not automatically V1.0 requireme
 | Complete achievement reward flow | 🟠 In Progress | 3.15 | `ACHIEVEMENTS.reward`; `claimAchievement()` | Unlocking and claiming are implemented, but rewards use `type: null`, `value: 0`; GAME23 explicitly labels rewards as deferred and claims as state-only; no reward is granted. |
 | Permanent/cycle bonus infrastructure | 🟠 In Progress | 3.13; 3.15; 3.17 | `permanentBonuses`; `cycleBonuses`; multiplier helpers | Saved fields and calculation helpers exist. They do not provide an active reward/bonus system; production, luck, income, XP, capacity and speed integration remains absent. |
 | Full inventory and collection presentation | 🟠 In Progress | 3.5; 3.16 | Fixed resource inventory and collection views | GAME22 completes the base-ore Collection book, percentage and details. Inventory capacity/sorting and variant tracking remain outside that scope. |
-| Expanded player statistics | 🟠 In Progress | 3.19 | Current counters and statistics modal | Core resource counters exist; earnings, play time, session/personal-best breakdowns and rebirth history are absent. |
+| Expanded player statistics | 🟠 In Progress | 3.19 | GAME19 observations and GAME27 dashboard | Existing earnings, source breakdowns, observed bests and bounded Rebirth history are presented with explicit coverage. Play time, challenge consumers and unknown earlier history remain unavailable. |
 | Notification coordination | ✅ Private profile | 3.21 | `notification-model.js`; `notifications.js`; committed-state publication | GAME20 queues all current private-profile progression events after persistence. Untagged legacy popups remain separate; future event consumers stay gated. |
 | Save validation and compatibility | 🟠 In Progress | 3.22 | Initial `JSON.parse()`; nullish defaults; achievement conversion | Basic compatibility exists. No schema version, corrupt-save recovery or storage-error handling is present. |
 | Large-number presentation | 🟠 In Progress | 3.20 | Formatting helpers; `LARGE_NUMBER_SUFFIXES` | Ordinary values, suffixes and Cash tooltips exist. The intended beyond-last-suffix scientific fallback is bypassed because a suffix remains selected; formatting does not extend JavaScript numeric precision. |
@@ -6977,6 +6977,9 @@ Implementation details are maintained within Volume IV and the game's balancing 
 # Part IV — Supporting Systems
 
 # 3.19 Player Statistics System
+
+**GAME27 interface:** The private profile displays GAME19 observations through a read-only UI02 dashboard. Current balances and permanent XP are separate from scoped counters; exact historical sales, UTC history and coverage labels are preserved. No producers, rewards or saved fields change. [Presentation API and verification](game27/README.md).
+
 
 **Design status:** Defined except explicit Recommended/Open/Deferred entries. **Implementation:** not certified against this revision; see the roadmap.
 

@@ -6,7 +6,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const http = require("node:http");
 const root = path.resolve(__dirname, "../..");
-const files = new Map(["index.html", "game.js", "ores.js", "style.css", "compact-ui.css", "compact-ui.js", "notification-model.js", "notifications.js", "milestone-model.js", "milestone-ui.js", "collection-model.js", "collection-ui.js", "achievement-model.js", "achievement-ui.js", "mining-feedback-model.js", "mining-feedback.js", "factory-feedback-model.js", "factory-feedback.js", "preferences-model.js", "player-settings.js", "audio-feedback-model.js", "audio-feedback.js"].map(name =>
+const files = new Map(["index.html", "game.js", "ores.js", "style.css", "compact-ui.css", "compact-ui.js", "notification-model.js", "notifications.js", "milestone-model.js", "milestone-ui.js", "collection-model.js", "collection-ui.js", "achievement-model.js", "achievement-ui.js", "mining-feedback-model.js", "mining-feedback.js", "factory-feedback-model.js", "factory-feedback.js", "preferences-model.js", "player-settings.js", "audio-feedback-model.js", "audio-feedback.js", "statistics-model.js", "statistics-ui.js"].map(name =>
     ["/" + name, fs.readFileSync(path.join(root, name))]));
 for (const name of fs.readdirSync(path.join(root, 'assets/ui'))) {
     files.set('/assets/ui/' + name, fs.readFileSync(path.join(root, 'assets/ui', name)));
@@ -152,6 +152,71 @@ const defaults=createDefaultSave();for(const key of furnaceLegacyKeys())state[ke
 
 
 
+
+        // GAME27: read-only statistics, persistent expansion and exact display.
+        for(const [width,height] of [[2560,1440],[1920,1080],[1366,768],[1280,720],[1280,600],[768,1024],[390,844]]){
+            const app=await session(null,true),{page}=app;await page.setViewportSize({width,height});
+            const initial=await page.evaluate(()=>localStorage.getItem(SAVE_KEY));
+            await page.getByRole('button',{name:/Statistics/}).click();
+            assert.equal(await page.evaluate(()=>document.activeElement.classList.contains('close-button')),true);
+            assert.equal(await page.locator('#statistics-card-clicks abbr').textContent(),'0');
+            await page.locator('#statistics-group-history > summary').click();assert.match(await page.locator('#statistics-group-history').textContent(),/No observations recorded/);
+            assert.equal(await page.evaluate(()=>localStorage.getItem(SAVE_KEY)),initial);
+            if(process.env.TEFI_UI_SCREENSHOTS&&width===1920){fs.mkdirSync(process.env.TEFI_UI_SCREENSHOTS,{recursive:true});await page.screenshot({path:path.join(process.env.TEFI_UI_SCREENSHOTS,'fresh-1920x1080.png')});}
+            await page.keyboard.press('Escape');assert.match(await page.evaluate(()=>document.activeElement.textContent),/Statistics/);
+            await page.evaluate(()=>{mineDevelopmentOre();addDeveloperCash(1000000);prepareDevelopmentRebirth();confirmDevelopmentRebirth();mineDevelopmentOre();addDeveloperCash(2000000);prepareDevelopmentRebirth();confirmDevelopmentRebirth();
+                developmentCommand(n=>{
+                    const facts=[{type:'manual',resourceId:'ruby',base:9,duplicates:4,material:'wood',xp:52},{type:'resourceAcquired',resourceId:'stone',amount:5,xp:5},{type:'refiner',dust:8,events:[{type:'refineAttempt',resourceId:'ruby',refineCount:7,amount:10},{type:'refineSurvived',resourceId:'ruby',refineCount:7,amount:3},{type:'refineDestroyed',resourceId:'ruby',refineCount:7,amount:7}]},{type:'smelted',entries:[{resourceId:'ruby',stage:'refined',refineCount:7,amount:3,cash:'123456789012345678901.125'}],cash:'123456789012345678901.125',xp:3,testing:false}];
+                    for(const f of facts)GameplayStatisticsModel.increment(n.statistics,f);
+                    for(const scope of ['lifetime','thisRebirth'])n.statistics[scope].polishedOutput.ruby=42;
+                    n.oreCollection.ruby=13;n.gemDust=8;
+                });TEFINotifications.clear();
+            });
+            await page.getByRole('button',{name:/Statistics/}).click();
+            const state=await page.evaluate(()=>JSON.stringify(save));
+            assert.match(await page.locator('#statistics-card-earned abbr').getAttribute('aria-label'),/123,456,789,012,345,678,901.125/);
+            await page.locator('#statistics-group-resources > summary').click();await page.locator('#statistics-group-resource-3 > summary').click();
+            const builds=await page.evaluate(()=>StatisticsView.snapshot().builds);
+            await page.evaluate(()=>{window.statSummary27=document.querySelector('#statistics-group-resource-3 > summary');for(let i=0;i<100;i++)renderDevelopmentStatistics()});
+            assert.equal(await page.evaluate(()=>StatisticsView.snapshot().builds),builds);
+            await page.locator('#statisticsRebirth').click();assert.equal(await page.locator('#statisticsRebirth').getAttribute('aria-pressed'),'true');
+            assert.equal(await page.evaluate(()=>document.activeElement.id),'statisticsRebirth');
+            assert.equal(await page.locator('#statistics-card-clicks abbr').textContent(),'1');
+            if(process.env.TEFI_UI_SCREENSHOTS&&width===1920){await page.locator('#statsModal .modal-content').evaluate(n=>n.scrollTop=0);await page.screenshot({path:path.join(process.env.TEFI_UI_SCREENSHOTS,'this-rebirth-1920x1080.png')});}
+            assert.equal(await page.evaluate(()=>document.getElementById('statistics-group-resource-3').open),true);
+            assert.equal(await page.evaluate(()=>statSummary27===document.querySelector('#statistics-group-resource-3 > summary')),true);
+            assert.equal(await page.evaluate(()=>JSON.stringify(save)),state);
+            assert.equal(await page.evaluate(()=>{const r=document.querySelector('#statsModal .modal-content').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight}),true);
+            assert.equal(await page.locator('#statistics-card-collection svg').count(),1);
+            await page.locator('#statisticsLifetime').click();assert.equal(await page.locator('#statistics-card-clicks abbr').textContent(),'3');
+            await page.locator('#statistics-group-economy > summary').click();await page.locator('#statistics-group-refiner > summary').click();await page.locator('#statistics-group-refine-ruby > summary').click();
+            await page.locator('#statistics-group-furnace > summary').click();await page.locator('#statistics-group-sales-refined > summary').click();
+            assert.match(await page.locator('#statistics-group-sales-refined').textContent(),/123,456,789,012,345,678,901.125/);
+            await page.emulateMedia({reducedMotion:'reduce'});
+            assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+            if(width>=1280)assert.equal(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight+1),true);
+            assert.equal(await page.evaluate(()=>{const ids=[...document.querySelectorAll('[id]')].map(n=>n.id);return new Set(ids).size===ids.length}),true);
+            if(process.env.TEFI_UI_SCREENSHOTS){fs.mkdirSync(process.env.TEFI_UI_SCREENSHOTS,{recursive:true});await page.locator('#statsModal .modal-content').evaluate(n=>n.scrollTop=0);await page.screenshot({path:path.join(process.env.TEFI_UI_SCREENSHOTS,`overview-${width}x${height}.png`)});await page.locator('#statistics-group-refine-ruby').scrollIntoViewIfNeeded();await page.screenshot({path:path.join(process.env.TEFI_UI_SCREENSHOTS,`processing-${width}x${height}.png`)});}
+            if(process.env.TEFI_UI_SCREENSHOTS&&width===1920){for(const id of ['economy','history']){await page.locator('#statistics-group-'+id).evaluate(n=>n.open=true);await page.locator('#statistics-group-'+id).scrollIntoViewIfNeeded();await page.screenshot({path:path.join(process.env.TEFI_UI_SCREENSHOTS,id+'-1920x1080.png')});}}
+            await page.locator('#statsModal .close-button').focus();await page.keyboard.press('Shift+Tab');assert.equal(await page.evaluate(()=>document.activeElement.closest('#statsModal')!==null),true);
+            await page.keyboard.press('Escape');await page.reload();assert.equal(await page.evaluate(()=>JSON.stringify(save)),state);
+            assert.deepEqual(app.errors,[]);await app.context.close();console.log(`PASS GAME27 ${width}x${height}: scope, exact values, two Rebirths, persistent expansion, cached rendering, keyboard, layout and reload.`);
+        }
+        {
+            const app=await session(null,true),{page}=app;
+            await page.getByRole('button',{name:/Statistics/}).click();const before=await page.locator('#statistics-card-clicks abbr').textContent();
+            await page.evaluate(()=>{window.write27=Storage.prototype.setItem;Storage.prototype.setItem=()=>{throw Error('quota')};mineDevelopmentOre()});
+            assert.equal(await page.locator('#statistics-card-clicks abbr').textContent(),before);
+            await page.evaluate(()=>{Storage.prototype.setItem=write27;retryDevelopmentWrite()});assert.equal(await page.locator('#statistics-card-clicks abbr').textContent(),'1');
+            await page.evaluate(()=>retryDevelopmentWrite());assert.equal(await page.locator('#statistics-card-clicks abbr').textContent(),'1');
+            const corrupt=await page.evaluate(()=>{const n=JSON.parse(JSON.stringify(save));n.statistics.lifetime.gameplay.manualOutput.ruby=1;return JSON.stringify(n)});
+            const old=await page.evaluate(()=>{const n=JSON.parse(JSON.stringify(save));n.statistics=GameplayStatisticsModel.polished(n.statistics);n.statistics.lifetime.polishedOutput.ruby=44;return JSON.stringify(n)});
+            assert.deepEqual(app.errors,[]);await app.context.close();
+            const prior=await session(old,true);await prior.page.getByRole('button',{name:/Statistics/}).click();assert.match(await prior.page.locator('#statisticsCoverage').textContent(),/retained GAME09/);assert.equal(await prior.page.evaluate(()=>localStorage.getItem(SAVE_KEY)),old);assert.deepEqual(prior.errors,[]);await prior.context.close();
+            const invalid=await session(corrupt,true);assert.equal(await invalid.page.evaluate(()=>recoveryState.active),true);assert.equal(await invalid.page.evaluate(()=>localStorage.getItem(SAVE_KEY)),corrupt);assert.deepEqual(invalid.errors,[]);await invalid.context.close();
+            console.log('PASS GAME27 failure/exact retry, retained Polished observations, no load-time write and malformed statistics recovery.');
+        }
+        if(process.env.TEFI_SMOKE_SCOPE==='game27')return;
 
         // GAME26: the cosmetic record is independent of gameplay persistence.
         for(const [width,height] of [[2560,1440],[1920,1080],[1366,768],[1280,720],[1280,600],[768,1024],[390,844]]) {
@@ -616,7 +681,7 @@ const defaults=createDefaultSave();for(const key of furnaceLegacyKeys())state[ke
             for(const title of ['Cash and economy','Refiner processing','Furnace sales'])await page.getByText(title,{exact:true}).click();
             assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);assert.equal(await page.evaluate(()=>{const ids=[...document.querySelectorAll('[id]')].map(e=>e.id);return ids.length!==new Set(ids).size}),false);
             if(process.env.TEFI_UI_SCREENSHOTS){fs.mkdirSync(process.env.TEFI_UI_SCREENSHOTS,{recursive:true});await page.screenshot({path:path.join(process.env.TEFI_UI_SCREENSHOTS,'game19-statistics-'+width+'.png')});await page.locator('#statsModal .modal-content').evaluate(e=>e.scrollTop=0);await page.screenshot({path:path.join(process.env.TEFI_UI_SCREENSHOTS,'game19-overview-'+width+'.png')});}
-            await page.locator('#statisticsRebirth').click();assert.equal(await page.locator('#statisticsRebirth').isDisabled(),true);await page.evaluate(()=>closeStats());
+            await page.locator('#statisticsRebirth').click();assert.equal(await page.locator('#statisticsRebirth').getAttribute('aria-pressed'),'true');await page.evaluate(()=>closeStats());
             const history=await page.evaluate(()=>JSON.stringify(save.statistics.lifetime.polishedOutput));await page.locator('#rebirthButton').click();await page.locator('#confirmRebirth').click();assert.equal(await page.evaluate(()=>save.statistics.thisRebirth.gameplay.manualClicks),0);assert.equal(await page.evaluate(()=>save.statistics.lifetime.gameplay.manualClicks),2);assert.equal(await page.evaluate(()=>JSON.stringify(save.statistics.lifetime.polishedOutput)),history);assert.equal(await page.evaluate(()=>save.statistics.rebirthHistory.length),1);
             const saved=await page.evaluate(()=>JSON.stringify(save.statistics));await page.reload();assert.equal(await page.evaluate(()=>JSON.stringify(save.statistics)),saved);await page.getByRole('button',{name:/Statistics/}).click();await page.getByText('Rebirth history — latest 100 observed completions',{exact:true}).click();assert.deepEqual(app.errors,[]);await app.context.close();console.log('PASS GAME19 '+width+'×'+height+': full mining/processing/sale/refund/Rebirth accounting, scope UI and reload.');
         }
