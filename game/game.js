@@ -2219,6 +2219,7 @@ document.getElementById(
 }
 
 function updateUI(){
+    if(typeof InventoryView!=="undefined")InventoryView.render();
     document.getElementById("achievementsButton").hidden = !AchievementModel.revealed(save);
     if(document.getElementById("achievementsModal").style.display === "block") buildAchievementsMenu();
     renderDevelopmentPickaxes();
@@ -2435,6 +2436,7 @@ document.getElementById("furnaceCard")
 
 if(typeof CollectionView!=="undefined" && document.getElementById("collectionModal").style.display === "block") CollectionView.render();
 
+if(typeof InventoryView==="undefined"){
 updateInventoryTooltip(
     "invStone",
     save.inventory.stone,
@@ -2454,7 +2456,7 @@ ORE_KEYS.forEach(key => {
     );
 
 });
-    
+}
     const discovered = CollectionModel.snapshot(ORES,save.oreCollection).discovered;
 
 document.getElementById(
@@ -3110,6 +3112,7 @@ function closeCollection(){
 }
 
           function openInventory(){
+    if(typeof InventoryView!=="undefined"){InventoryView.open();return;}
 
     document.getElementById(
         "inventoryModal"
@@ -3118,6 +3121,7 @@ function closeCollection(){
 }
 
 function closeInventory(){
+    if(typeof InventoryView!=="undefined"){InventoryView.close();return;}
 
     document.getElementById(
         "inventoryModal"
@@ -5014,6 +5018,7 @@ function renderDevelopmentPolishers(){
             for(const entry of m.queue){const row=document.createElement("div"),button=document.createElement("button");row.textContent=entry.lot.amount+" "+entry.lot.resourceId+" · "+entry.id+" ";button.textContent="Process batch";button.disabled=!!c||entry.lot.resourceId!==m.selectedOreId;button.onclick=()=>reserveDevelopmentPolisher(m.id,{kind:"queue",queueId:entry.id},Date.now());row.appendChild(button);queue.appendChild(row);}
         }
     }
+    if(typeof InventoryView!=="undefined")return;
     const inventory=document.getElementById("polishedInventoryList");inventory.innerHTML="";
     for(const lot of save.processedInventory.polished){const row=document.createElement("p");row.textContent=developmentOre(lot.resourceId).name+" · Polished ×"+lot.amount+" · captured value $"+lot.polishedValue;inventory.appendChild(row);}
     if(!save.processedInventory.polished.length) inventory.textContent="No Polished stock yet. Raw and processing inputs are separate.";
@@ -5188,6 +5193,7 @@ function renderDevelopmentRefiner(){
         }
         select.disabled=blocked;select.onchange=()=>setDevelopmentRefinerSelection(m.id,select.value?JSON.parse(select.value):null);
     }
+    if(typeof InventoryView!=="undefined")return;
     const list=document.getElementById("refinedInventoryList");list.innerHTML="";
     for(const lot of save.processedInventory.refined){const row=document.createElement("p");row.textContent=processedLabel(lot)+" ×"+lot.amount+" · basis $"+polishedCashText(lot.preRefinerValue)+" · bonus "+(lot.refineBonus*100).toFixed(2)+"% · unit $"+polishedCashText(processedUnitValue(lot));list.appendChild(row);}
     if(!save.processedInventory.refined.length)list.textContent="No Refined stock yet. Reserved inputs and pending results are not available.";

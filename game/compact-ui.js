@@ -328,77 +328,8 @@
     document
       .querySelector("#furnaceCard .machine-heading")
       .prepend(art("furnace", "ui-detail-art"));
-    // Reparent original inventory nodes; historical cohorts and runtime IDs stay intact.
-    const inventory = document.querySelector("#inventoryModal .modal-content"),
-      processed = $("processedInventorySection"),
-      raw = el("section", "ui-inventory-scope");
-    raw.dataset.uiInventory = "raw";
-    for (const child of [...inventory.children])
-      if (!child.matches(".close-button,h2,#processedInventorySection"))
-        raw.append(child);
-    inventory.append(raw);
-    for (const stage of ["polished", "refined"]) {
-      const section = el("section", "ui-inventory-scope");
-      section.dataset.uiInventory = stage;
-      const list = $(stage + "InventoryList");
-      section.append(list.previousElementSibling, list);
-      processed.append(section);
-    }
-    const extras = {};
-    for (const stage of ["materials", "pickaxes"]) {
-      const section = el("section", "ui-inventory-scope");
-      section.dataset.uiInventory = stage;
-      extras[stage] = section;
-      inventory.append(section);
-    }
-    let inventoryStage = "raw";
-    const invNav = el("div", "tefi-switcher ui-inventory-tabs");
-    invNav.setAttribute("role", "tablist");
-    invNav.setAttribute("aria-label", "Inventory stages");
-    function selectInventory(stage) {
-      inventoryStage = stage;
-      inventory.dataset.uiStage = stage;
-      for (const n of inventory.querySelectorAll("[data-ui-inventory]"))
-        n.hidden = n.dataset.uiInventory !== stage;
-      for (const b of invNav.children) {
-        b.setAttribute("aria-selected", String(b.dataset.stage === stage));
-        b.tabIndex = b.dataset.stage === stage ? 0 : -1;
-      }
-    }
-    for (const stage of [
-      "raw",
-      "polished",
-      "refined",
-      "materials",
-      "pickaxes",
-    ]) {
-      const b = button(
-        name(stage),
-        () => selectInventory(stage),
-        "ui-inventory-" + stage,
-      );
-      b.dataset.stage = stage;
-      b.setAttribute("role", "tab");
-      invNav.append(b);
-    }
-    invNav.addEventListener("keydown", (e) => {
-      if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
-      e.preventDefault();
-      const bs = [...invNav.children],
-        i = bs.findIndex((b) => b.dataset.stage === inventoryStage),
-        b = bs[(i + (e.key === "ArrowRight" ? 1 : -1) + bs.length) % bs.length];
-      b.click();
-      b.focus();
-    });
-    $("inventoryModalTitle").after(invNav);
-    selectInventory("raw");
-    for (const id of resources) {
-      const count = $("inv" + id[0].toUpperCase() + id.slice(1));
-      if (count) {
-        count.parentElement.classList.add("ui-resource-row");
-        count.parentElement.prepend(icon(id));
-      }
-    }
+    // GAME28 owns the single Inventory presentation and stage navigation.
+    const selectInventory = stage => globalThis.InventoryView?.select(stage);
     const buttonIcons = {
       mineButton: "mine",
       upgradeMiner: "upgrade",
@@ -486,8 +417,7 @@
           if (id) row.prepend(icon(id));
         }
     }
-    let invSignature = "",
-      recentSignature = "";
+    let recentSignature = "";
     function refresh() {
       try { globalThis.TEFIFactoryFeedback?.sync(save); } catch(error) { console.warn("Factory status unavailable",error); }
       const dev = active();
@@ -586,51 +516,7 @@
               el("p", "ui-empty", "Your first finds will appear here."),
             );
         }
-        const invSig = JSON.stringify([
-          save.materials,
-          save.manual,
-          save.permanentPerks.pickaxeDurability,
-        ]);
-        if (invSig !== invSignature) {
-          invSignature = invSig;
-          extras.materials.replaceChildren();
-          for (const [id, amount] of Object.entries(save.materials)) {
-            const row = el("div", "ui-resource-row");
-            row.append(
-              icon(id),
-              el("strong", "", name(id)),
-              el("span", "", amount.toLocaleString()),
-            );
-            extras.materials.append(row);
-          }
-          extras.pickaxes.replaceChildren(
-            button("Craft, equip or repair", () => openDevelopmentPickaxes()),
-          );
-          for (const c of [{ id: "pickaxe:default", tier: 0 }, ...copies]) {
-            const row = el("div", "ui-resource-row");
-            row.append(
-              icon("pickaxe" + c.tier),
-              el("strong", "", pickaxeNames[c.tier]),
-              el(
-                "span",
-                "",
-                c.id +
-                  " · " +
-                  (c.tier
-                    ? c.remainingDurability +
-                      " / " +
-                      PermanentPerkModel.getDurability(
-                        c.tier * 500,
-                        save.permanentPerks.pickaxeDurability,
-                      ) +
-                      (c.remainingDurability ? " durability" : " · Broken")
-                    : "Indestructible") +
-                  (c.id === save.manual.equippedPickaxeId ? " · Equipped" : ""),
-              ),
-            );
-            extras.pickaxes.append(row);
-          }
-        }
+
       }
       decorate();
     }

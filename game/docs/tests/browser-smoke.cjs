@@ -6,7 +6,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const http = require("node:http");
 const root = path.resolve(__dirname, "../..");
-const files = new Map(["index.html", "game.js", "ores.js", "style.css", "compact-ui.css", "compact-ui.js", "notification-model.js", "notifications.js", "milestone-model.js", "milestone-ui.js", "collection-model.js", "collection-ui.js", "achievement-model.js", "achievement-ui.js", "mining-feedback-model.js", "mining-feedback.js", "factory-feedback-model.js", "factory-feedback.js", "preferences-model.js", "player-settings.js", "audio-feedback-model.js", "audio-feedback.js", "statistics-model.js", "statistics-ui.js"].map(name =>
+const files = new Map(["index.html", "game.js", "ores.js", "style.css", "compact-ui.css", "compact-ui.js", "notification-model.js", "notifications.js", "milestone-model.js", "milestone-ui.js", "collection-model.js", "collection-ui.js", "achievement-model.js", "achievement-ui.js", "mining-feedback-model.js", "mining-feedback.js", "factory-feedback-model.js", "factory-feedback.js", "preferences-model.js", "player-settings.js", "audio-feedback-model.js", "audio-feedback.js", "statistics-model.js", "statistics-ui.js", "inventory-view-model.js", "inventory-ui.js"].map(name =>
     ["/" + name, fs.readFileSync(path.join(root, name))]));
 for (const name of fs.readdirSync(path.join(root, 'assets/ui'))) {
     files.set('/assets/ui/' + name, fs.readFileSync(path.join(root, 'assets/ui', name)));
@@ -152,6 +152,79 @@ const defaults=createDefaultSave();for(const key of furnaceLegacyKeys())state[ke
 
 
 
+
+        // GAME28: current inventory, immutable cohorts and navigation without transactions.
+        for(const [width,height] of [[2560,1440],[1920,1080],[1366,768],[1280,720],[1280,600],[768,1024],[390,844]]){
+            const app=await session(null,true),{page}=app;await page.setViewportSize({width,height});
+            const capture=async name=>{if(process.env.TEFI_UI_SCREENSHOTS)await page.screenshot({path:path.join(process.env.TEFI_UI_SCREENSHOTS,name+'-'+width+'x'+height+'.png')});};
+            const initial=await page.evaluate(()=>localStorage.getItem(SAVE_KEY));
+            await page.getByRole('button',{name:'Inventory',exact:true}).first().click();
+            assert.equal(await page.locator('[data-ui-inventory="raw"] .inventory-entry').count(),21);
+            assert.equal(await page.evaluate(()=>localStorage.getItem(SAVE_KEY)),initial);
+            if(width===1920)await capture('fresh');
+            await page.keyboard.press('Escape');
+            await page.evaluate(()=>{
+                developmentCommand(n=>{
+                    n.cash=1000000;for(const id of ['stone',...ORE_KEYS])n.inventory[id]=80;n.inventory.diamond=1e21;
+                    n.materials={wood:80,scrap:32,metal:16};
+                    const lot=(value,amount)=>InventoryModel.createLot({resourceId:'ruby',stage:'polished',refineCount:0,amount,polishedValue:value,preRefinerValue:null,refineBonus:null});
+                    n.processedInventory.polished=[lot(30,5),lot(33,8)];
+                    n.processedInventory.refined=[1,7,15].map(pass=>InventoryModel.createLot({resourceId:'ruby',stage:'refined',refineCount:pass,amount:2,polishedValue:null,preRefinerValue:30,refineBonus:pass<=5?.5*(5-pass)/4:-.09*(pass-5)}));
+                    n.oreCollection.ruby=99;
+                });craftDevelopmentPickaxe(1);craftDevelopmentPickaxe(1);TEFINotifications.clear();
+            });
+            await page.evaluate(()=>openInventory());const before=await page.evaluate(()=>JSON.stringify(save));
+            await page.locator('[data-tier="4"] > summary').click();await page.locator('[data-ui-inventory="raw"] .inventory-entry').filter({hasText:'Diamond'}).click();
+            assert.match(await page.locator('#inventoryDetail').textContent(),/1,000,000,000,000,000,000,000/);
+            assert.match(await page.locator('#inventoryDetail').textContent(),/not a guaranteed payout/);await capture('raw');
+            await page.locator('#ui-inventory-polished').click();assert.equal(await page.locator('#polishedInventoryList .inventory-entry').count(),2);
+            await page.locator('#polishedInventoryList .inventory-entry').last().click();assert.match(await page.locator('#inventoryDetail').textContent(),/\$33/);await capture('polished');
+            const builds=await page.evaluate(()=>InventoryView.snapshot().builds);await page.evaluate(()=>{for(let i=0;i<100;i++)InventoryView.render();});assert.equal(await page.evaluate(()=>InventoryView.snapshot().builds),builds);
+            await page.locator('#ui-inventory-refined').click();await page.locator('#refinedInventoryList .inventory-entry').last().click();
+            assert.match(await page.locator('#inventoryDetail').textContent(),/Terminal/);assert.equal(await page.getByRole('button',{name:'Open Refiner controls'}).count(),0);await capture('refined');
+            await page.locator('#ui-inventory-materials').click();assert.match(await page.locator('[data-ui-inventory="materials"]').textContent(),/Wood/);if(width===1920)await capture('materials');
+            await page.keyboard.press('ArrowRight');assert.equal(await page.evaluate(()=>document.activeElement.id),'ui-inventory-pickaxes');
+            assert.equal(await page.locator('[data-ui-inventory="pickaxes"] .inventory-entry').count(),3);await page.locator('[data-ui-inventory="pickaxes"] .inventory-entry').last().click();if(width===1920)await capture('pickaxes');
+            assert.equal(await page.evaluate(()=>JSON.stringify(save)),before);
+            await page.locator('#inventoryModal .close-button').focus();await page.keyboard.press('Shift+Tab');assert.equal(await page.evaluate(()=>document.getElementById('inventoryModal').contains(document.activeElement)),true);
+            await page.emulateMedia({reducedMotion:'reduce'});await page.locator('#ui-inventory-polished').click();
+            const layout=await page.evaluate(()=>{const r=document.querySelector('#inventoryModal .modal-content').getBoundingClientRect();return {fit:r.top>=0&&r.bottom<=innerHeight+1,overflow:document.documentElement.scrollWidth>innerWidth,scroll:innerWidth>=1100&&document.documentElement.scrollHeight>innerHeight+1,duplicates:[...document.querySelectorAll('[id]')].length!==new Set([...document.querySelectorAll('[id]')].map(n=>n.id)).size};});
+            assert.deepEqual(layout,{fit:true,overflow:false,scroll:false,duplicates:false});
+            await page.keyboard.press('Escape');await page.reload();await page.evaluate(()=>openInventory());assert.equal(await page.evaluate(()=>JSON.stringify(save)),before);
+            await page.locator('#ui-inventory-polished').click();await page.locator('#polishedInventoryList .inventory-entry').first().click();
+            const navBefore=await page.evaluate(()=>JSON.stringify(save));await page.getByRole('button',{name:'Open Furnace selection'}).click();assert.equal(await page.locator('#furnaceModal').isVisible(),true);assert.equal(await page.evaluate(()=>JSON.stringify(save)),navBefore);await page.evaluate(()=>closeFurnace());
+            assert.deepEqual(app.errors,[]);await app.context.close();console.log('PASS GAME28 '+width+'x'+height+': five sections, exact cohorts, readonly navigation, cache, keyboard, reduced motion and reload.');
+        }
+        {
+            const app=await session(null,true),{page}=app;
+            await page.evaluate(()=>{developmentCommand(n=>{n.cash=1000000;n.inventory.ruby=8;n.oreCollection.ruby=99;n.processedInventory.polished=[InventoryModel.createLot({resourceId:'ruby',stage:'polished',refineCount:0,amount:2,polishedValue:30,preRefinerValue:null,refineBonus:null})];});buyDevelopmentRefiner();const m=save.factory.refiner;setDevelopmentRefinerSelection(m.id,processedSelection(save.processedInventory.polished[0]));advanceDevelopmentRefiner(m.id,Date.now());openInventory();InventoryView.select('polished');});
+            assert.match(await page.locator('#polishedInventoryList').textContent(),/Polished ×1/);await page.locator('#inventoryWork > summary').click();assert.match(await page.locator('#inventoryWork').textContent(),/Reserved input/);
+            await page.evaluate(()=>{const m=save.factory.refiner;testNow=m.cycle.startedAtMs+m.cycle.durationMs;Math.random=()=>.99;advanceDevelopmentRefiner(m.id,testNow);});
+            assert.match(await page.locator('#inventoryWork').textContent(),/Pending output/);assert.equal(await page.locator('#refinedInventoryList .inventory-entry').count(),0);
+            if(process.env.TEFI_UI_SCREENSHOTS)await page.screenshot({path:path.join(process.env.TEFI_UI_SCREENSHOTS,'reservations-1280x720.png')});
+            await page.evaluate(()=>{window.originalSet28=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k===SAVE_KEY)throw Error('GAME28 blocked');return originalSet28.call(this,k,v);};advanceDevelopmentRefiner(save.factory.refiner.id,testNow);});
+            assert.equal(await page.locator('#refinedInventoryList .inventory-entry').count(),0);
+            await page.evaluate(()=>{Storage.prototype.setItem=originalSet28;retryDevelopmentWrite();retryDevelopmentWrite();});
+            assert.equal(await page.locator('#refinedInventoryList .inventory-entry').count(),1);assert.equal(await page.evaluate(()=>save.processedInventory.refined[0].amount),1);
+            const result=await page.evaluate(()=>{const key=InventoryViewModel.create(ORES,InventoryModel,PickaxeModel,StatisticsViewModel.create(ORES,GameplayStatisticsModel).format).identity(save.processedInventory.polished[0]);developmentCommand(n=>{n.processedInventory.polished=[];});const before=JSON.stringify(save);InventoryView.navigate('furnace','polished',key);return {same:before===JSON.stringify(save),collection:save.oreCollection.ruby};});assert.deepEqual(result,{same:true,collection:99});assert.match(await page.locator('#inventoryMessage').textContent(),/no longer available/);
+            await page.evaluate(()=>closeInventory());assert.deepEqual(app.errors,[]);await app.context.close();console.log('PASS GAME28 reserved/resolved ownership, failed commit exact retry and stale cohort navigation.');
+        }
+        {
+            const app=await session(null,true),{page}=app;
+            await page.evaluate(()=>{developmentCommand(n=>{n.cash=1000000;n.inventory.amber=32;n.materials.wood=20;n.oreCollection.amber=100;});craftDevelopmentPickaxe(1);openInventory();InventoryView.select('pickaxes');});
+            const retained=await page.evaluate(()=>JSON.stringify([save.materials,save.manual,save.oreCollection]));
+            await page.evaluate(()=>{prepareDevelopmentRebirth();confirmDevelopmentRebirth();});
+            assert.equal(await page.evaluate(()=>JSON.stringify([save.materials,save.manual,save.oreCollection])),retained);
+            assert.equal(await page.evaluate(()=>InventoryView.snapshot().stage),'pickaxes');assert.equal(await page.locator('[data-ui-inventory="pickaxes"] .inventory-entry').count(),2);
+            assert.equal(await page.evaluate(()=>Object.values(save.inventory).every(n=>n===0)),true);assert.deepEqual(app.errors,[]);const legacyRaw=await page.evaluate(()=>{const n=createDefaultSave();n.cash=100;n.inventory.stone=4;n.inventory.ruby=2;return JSON.stringify(n);});await app.context.close();
+            const legacy=await session(legacyRaw);await legacy.page.evaluate(()=>openInventory());assert.match(await legacy.page.locator('#invStone').textContent(),/4/);await legacy.page.locator('#ui-inventory-materials').click();assert.match(await legacy.page.locator('[data-ui-inventory="materials"]').textContent(),/unavailable in legacy/);assert.deepEqual(legacy.errors,[]);await legacy.context.close();
+            console.log('PASS GAME28 Rebirth clears stock while materials/Pickaxes/Collection persist; legacy inventory remains supported.');
+        }
+        {
+            const base=await session(null,true);const raw=await base.page.evaluate(()=>{const n=copySaveData(save);n.processedInventory.polished=[{resourceId:'ruby',stage:'polished',refineCount:0,amount:-1,polishedValue:30,preRefinerValue:null,refineBonus:null}];return JSON.stringify(n);});await base.context.close();
+            const app=await session(raw,true);assert.equal(await app.page.evaluate(()=>recoveryState.active),true);assert.equal(await app.page.evaluate(()=>localStorage.getItem(SAVE_KEY)),raw);assert.deepEqual(app.errors,[]);await app.context.close();console.log('PASS GAME28 malformed processed stock retains original recovery bytes.');
+        }
+        if(process.env.TEFI_SMOKE_SCOPE==='game28')return;
 
         // GAME27: read-only statistics, persistent expansion and exact display.
         for(const [width,height] of [[2560,1440],[1920,1080],[1366,768],[1280,720],[1280,600],[768,1024],[390,844]]){
