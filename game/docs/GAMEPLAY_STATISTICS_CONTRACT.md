@@ -47,3 +47,8 @@ bests contains cash, factoryLevel, minerTier, polisherTier, refinerTier and furn
 ## Explicit gates
 
 No defensible active/idle/hidden-tab time policy is specified; no play time or Rebirth duration is fabricated. Challenge generation, completions, claims, destroyed-ore challenge credit, reward precision and target rounding remain gated. No challenge state, reward callbacks, material XP, Ore Value/Stone change, grid/conveyor metrics, offline simulation or public V2 activation is added.
+
+
+## GAME27 presentation boundary
+
+The dashboard reads the existing validated record only. Scope switching, expansion and formatting never mutate saved data. Current/permanent balances, Collection, bests and history are explicitly distinguished from scoped observations. Integer aggregate display uses BigInt internally; exact accounting strings never pass through Number. Approximate card abbreviations retain accessible exact values and exact table cells. Dates identify UTC. Stable details and cached table rendering use the existing publication hook, without a polling loop. Legacy counters retain their original separate coverage. See [GAME27 API and verification](game27/README.md).
