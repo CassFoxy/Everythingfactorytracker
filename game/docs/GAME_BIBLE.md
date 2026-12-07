@@ -445,7 +445,7 @@ Planned examples and future-expansion lists are not automatically V1.0 requireme
 |-------------------|-----------------------|-----------------|---------------|------------------------------------|
 | Manual mining — current button interaction | 🟢 Completed | 3.3 | `mineOre()`; `mineButton` | Awards Stone or one ore, inventory, XP, manual-mining statistics and first-discovery feedback. World nodes and mining audiovisual effects are separate planned work. |
 | Base resources and four-tier ore rolls | 🟢 Completed | 3.4; 4.1 | `ORES`, `STONE`, tier arrays; `mineOre()` | Stone plus 20 ores. Tier probabilities are 1/25, 1/1,000, 1/50,000 and 1/250,000; each tier then selects one of five ores uniformly. All ores are available from the start. |
-| Basic stacked inventory | 🟢 Completed | 3.5 | `createDefaultInventory()`; `save.inventory`; `updateInventoryTooltip()` | Stores quantities for Stone and all ores, displays stack values and removes items during smelting. Capacity, sorting and variants are not included in this completed scope. |
+| Basic stacked inventory | 🟢 Completed | 3.5 | `createDefaultInventory()`; `save.inventory`; `InventoryView` | Stores quantities for Stone and all ores, displays stack values and removes items during smelting. Capacity, sorting and variants are not included in this completed scope. |
 | Cash earning and spending | 🟢 Completed | 3.6 | `save.cash`; `confirmSmelt()`; `finishAutoFurnaceCycle()`; purchase handlers | Smelting awards Cash and purchases deduct it. Additional currencies and income bonuses are not implemented. |
 | Manual smelting | 🟢 Completed | 3.6; 3.8 | `buildFurnaceMenu()`; `prepareSmelt()`; `confirmSmelt()` | 25%, 50% and 100% stack selection, capped by furnace capacity, with confirmation and Cash/XP awards. Manual smelting is blocked while an automatic batch is processing. |
 | Dropper production | 🟢 Completed | 3.8 | `getDropperCost()`; `produceStone()`; one-second interval | Each owned Dropper produces one Stone per tick. Ownership is a counter; no placed building or conveyor is involved. |
@@ -471,7 +471,7 @@ Planned examples and future-expansion lists are not automatically V1.0 requireme
 | Factory Level calculation and display | 🟠 In Progress | 3.13 | `getXPForLevel()`; `updateFactoryLevel()`; XP-bar rendering | Level calculation, progress display and two UI unlocks exist. New saves start at 0 XP while Level 1's baseline is 100, producing a negative calculated initial bar width; level-bonus integration is absent. |
 | Complete achievement reward flow | 🟠 In Progress | 3.15 | `ACHIEVEMENTS.reward`; `claimAchievement()` | Unlocking and claiming are implemented, but rewards use `type: null`, `value: 0`; GAME23 explicitly labels rewards as deferred and claims as state-only; no reward is granted. |
 | Permanent/cycle bonus infrastructure | 🟠 In Progress | 3.13; 3.15; 3.17 | `permanentBonuses`; `cycleBonuses`; multiplier helpers | Saved fields and calculation helpers exist. They do not provide an active reward/bonus system; production, luck, income, XP, capacity and speed integration remains absent. |
-| Full inventory and collection presentation | 🟠 In Progress | 3.5; 3.16 | Fixed resource inventory and collection views | GAME22 completes the base-ore Collection book, percentage and details. Inventory capacity/sorting and variant tracking remain outside that scope. |
+| Full inventory and collection presentation | 🟠 In Progress | 3.5; 3.16 | Fixed resource inventory and collection views | GAME22 completes the base-ore Collection book. GAME28 completes current Inventory stages, catalogue rows, cohort details and ownership distinctions. Capacity, additional sorting and variant tracking remain deferred. |
 | Expanded player statistics | 🟠 In Progress | 3.19 | GAME19 observations and GAME27 dashboard | Existing earnings, source breakdowns, observed bests and bounded Rebirth history are presented with explicit coverage. Play time, challenge consumers and unknown earlier history remain unavailable. |
 | Notification coordination | ✅ Private profile | 3.21 | `notification-model.js`; `notifications.js`; committed-state publication | GAME20 queues all current private-profile progression events after persistence. Untagged legacy popups remain separate; future event consumers stay gated. |
 | Save validation and compatibility | 🟠 In Progress | 3.22 | Initial `JSON.parse()`; nullish defaults; achievement conversion | Basic compatibility exists. No schema version, corrupt-save recovery or storage-error handling is present. |
@@ -5383,6 +5383,8 @@ Collection discoveries persist independently of consumable inventory. The inheri
 # 3.5 Inventory System
 
 **Design status:** Defined except explicit Recommended/Open/Deferred entries. **Implementation:** not certified against this revision; see the roadmap.
+
+GAME28 implements a cached, read-only UI02 view of available Raw/Polished/Refined stock, Materials and Pickaxe copies. Machine-owned queues, reservations and saved pending outcomes are labelled separately. Full cohort metadata and exact values remain authoritative; navigation opens existing controls without selecting or consuming input. [Implementation and verification](game28/README.md). No capacity, extra sorting or public V2 activation.
 
 ### Decision 16 — Refiner refined-ore inventory
 

@@ -598,3 +598,7 @@ Node 24 follows the [Node LTS release schedule](https://nodejs.org/en/about/prev
 The check name **Syntax, Node and Chromium** can be made required in branch protection separately. Branch protection is unchanged. Workflow configuration alone does not prevent merging a failing PR.
 
 Local verification and actual GitHub-hosted results are reported separately on the V1-003 PR. V1-020 — Fresh Save Progression Review is the next gameplay ticket; it is not started here.
+
+## GAME28 — read-only Inventory presentation
+
+No gameplay-save fields, migrations, known-absence defaults or load-time writes are added. Available raw counts, processed Lots, materials and Pickaxe copies retain their established authorities. Queued/reserved inputs and resolved uncommitted output remain unavailable. Presentation does not merge or reprice historical cohorts. Private failed writes retain the previous visible stock until exact Retry commits; untagged legacy mode exposes only its supported available data. Recovery remains independent and preserves original raw bytes. See [GAME28](game28/README.md).

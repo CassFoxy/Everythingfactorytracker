@@ -4,6 +4,12 @@ The 20 authoritative `ORES` entries now form a tier-ordered discovery book with 
 
 V1-121, V1-122, V1-123 and V1-125 are complete for base ores, subject to the implementation PR's final full regression/CI verification. V1-225's base Collection interface scope is complete; broader future variants are not activated. V1-124 mutations, rewards, relics and public V2 remain deferred.
 
+## GAME28 — Inventory consolidation
+
+**Status:** Implementation complete in the private profile; final verification recorded in the GAME28 PR.
+
+Five accessible sections present catalogue-driven raw stock, historical Polished/Refined Lots, materials and independent Pickaxe copies. Read-only details separate available inventory from queues/reservations/pending outcomes. Existing processing interfaces remain authoritative; navigation neither changes saved selections nor starts transactions. See [implementation and screenshots](docs/game28/README.md). No capacity, extra sorting, mutations, rewards or public V2 migration are activated.
+
 ## GAME27 — Statistics Dashboard and Progress Tracking
 
 The existing GAME19 observations now have a read-only UI02 dashboard: separate current/permanent cards, Lifetime/This Rebirth scopes, expandable source/tier/pass tables, exact recorded currency, UTC history and observed bests. Cached rendering preserves expanded sections and keyboard focus. Historical coverage and unavailable play-time/challenge consumers stay explicit. See [presentation contract and verification](docs/game27/README.md). V1-150–156 producer/accounting status is unchanged; no new counters or gameplay-save fields are added.
@@ -725,7 +731,7 @@ Define:
 
 ## V1-043 — Inventory Tabs, Sorting and Selection
 
-**Status:** ⚪ NOT STARTED
+**Status:** 🟢 COMPLETE — approved tabs and selection/navigation only; extra sorting deferred
 **Design:** DESIGN COMPLETE for required tabs/selection only
 **Dependencies:** V1-041
 
@@ -736,7 +742,7 @@ Pickaxes/resources share inventory; Raw/Polished/Refined tabs, separate crafting
 ## V1-044 — Inventory UI Generation
 
 **Priority:** P3
-**Status:** 🟠 IN PROGRESS
+**Status:** 🟢 COMPLETE — existing catalogue-driven inventory
 
 Replace unnecessary manually duplicated HTML with data-driven rendering where practical.
 
@@ -2496,7 +2502,7 @@ Allow easy inspection of current save/state during development.
 ## V1-224 — Inventory Interface
 
 **Priority:** P4
-**Status:** 🟠 IN PROGRESS
+**Status:** 🟢 COMPLETE — GAME28 current resource stages and ownership views
 
 ---
 
