@@ -602,3 +602,7 @@ Local verification and actual GitHub-hosted results are reported separately on t
 ## GAME28 — read-only Inventory presentation
 
 No gameplay-save fields, migrations, known-absence defaults or load-time writes are added. Available raw counts, processed Lots, materials and Pickaxe copies retain their established authorities. Queued/reserved inputs and resolved uncommitted output remain unavailable. Presentation does not merge or reprice historical cohorts. Private failed writes retain the previous visible stock until exact Retry commits; untagged legacy mode exposes only its supported available data. Recovery remains independent and preserves original raw bytes. See [GAME28](game28/README.md).
+
+## GAME29 — Furnace presentation only
+
+No save fields, defaults, migration or load-time writes are added. The Furnace UI reads existing available stock and compatible cohort metadata, delegates to existing quotes and commands, and keeps only a transient confirmation intent. Canonical timed reservations, inherited private manual sales and untagged legacy raw sales remain distinct. Failed private writes publish nothing until the existing exact Retry succeeds; the UI does not reconstruct a candidate. GAME25 timing, GAME26 preferences and GAME27 accounting remain unchanged. See [GAME29](game29/README.md).

@@ -1485,3 +1485,28 @@ html[data-feedback=reduced] .progress-fill, html[data-feedback=off] .progress-fi
 #inventoryModal :focus-visible { outline:2px solid #f1cf8c; outline-offset:3px; }
 #processedInventorySection { display:none !important; }
 @media(max-width:700px) { .inventory-layout { grid-template-columns:1fr; } #inventoryModal .modal-content { padding:14px; } .inventory-entry { min-height:54px; } }
+/* GAME29: Furnace workflow uses stable, internally scrolling UI02 cards. */
+#furnaceModal .modal-content { width:min(900px,94vw); max-height:90dvh; overflow:auto; }
+.furnace-overview { display:flex; align-items:center; gap:16px; padding:14px; border:1px solid #95643c; background:#201d18; }
+.furnace-overview > .ui-machine-art { width:80px; height:80px; flex:none; }
+.furnace-overview > div { min-width:0; flex:1; }
+.furnace-overview h3,.furnace-overview p { margin:4px 0; }
+#furnaceViewProgress { width:100%; accent-color:#9ab95d; }
+.furnace-filters { display:flex; flex-wrap:wrap; gap:6px; margin:16px 0; }
+.furnace-filters [aria-pressed="true"] { background:#98582d; border-color:#e3b979; }
+.furnace-stock-card { position:relative; padding:12px 12px 12px 64px; margin:10px 0; border:1px solid #6f5438; border-radius:5px; background:#25221c; }
+.furnace-stock-card > .ui-icon { position:absolute; left:12px; top:14px; width:38px; height:38px; }
+.furnace-stock-card strong { color:#f0d7a5; }
+.furnace-stock-card p { font-size:13px; line-height:1.55; margin:7px 0; overflow-wrap:anywhere; }
+.furnace-stock-card[data-selected="true"] { border-color:#e7bd79; box-shadow:inset 3px 0 #c18648; }
+.furnace-stock-card button { min-height:36px; }
+#furnaceModal [hidden] { display:none!important; }
+#furnaceBlocked:not(:empty),#smeltFeedback:not(:empty) { padding:10px; border-left:3px solid #dbaf64; background:#322719; }
+#smeltConfirmModal .modal-content { max-height:90dvh; overflow:auto; width:min(550px,94vw); }
+#smeltConfirmModal p { line-height:1.5; overflow-wrap:anywhere; }
+#confirmOre { font-size:20px; color:#f0d7a5; font-weight:bold; }
+#confirmTotal { color:#f8cf77; font-weight:bold; }
+#furnaceModal :focus-visible,#smeltConfirmModal :focus-visible { outline:2px solid #eecb8e; outline-offset:3px; }
+@media(max-width:600px) { .furnace-overview > .ui-machine-art { width:48px;height:48px; } .furnace-stock-card { padding-left:52px; } .furnace-stock-card > .ui-icon { width:28px;height:28px; } }
+
+.furnace-overview h3 { font-size:17px; line-height:1.5; }
