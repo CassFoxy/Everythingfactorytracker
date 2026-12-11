@@ -606,3 +606,7 @@ No gameplay-save fields, migrations, known-absence defaults or load-time writes 
 ## GAME29 — Furnace presentation only
 
 No save fields, defaults, migration or load-time writes are added. The Furnace UI reads existing available stock and compatible cohort metadata, delegates to existing quotes and commands, and keeps only a transient confirmation intent. Canonical timed reservations, inherited private manual sales and untagged legacy raw sales remain distinct. Failed private writes publish nothing until the existing exact Retry succeeds; the UI does not reconstruct a candidate. GAME25 timing, GAME26 preferences and GAME27 accounting remain unchanged. See [GAME29](game29/README.md).
+
+## GAME30 — Shop presentation and private legacy retirement
+
+No schema fields, migration, defaults or load-time writes are added. Shop levels, Cash and purchase accounting remain authoritative in existing commands; UI quote fingerprints are transient. Exact failed-write candidates and bytes remain unchanged until Retry publishes them once. Private-mode Dropper/Adder/Multiplier controls and purchase entry points are disabled, without deleting ownership or inventing replacement machines. Original legacy mode remains functional. Existing private historical Adder-derived Stone value and captured sale values are preserved pending an explicit repricing decision; this is not a zeroing migration. See [GAME30](game30/README.md).

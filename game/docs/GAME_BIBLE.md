@@ -5416,6 +5416,12 @@ Stardust comes from Rebirth and the defined Weekly reward; Gem Dust comes from R
 
 **Design status:** Defined except explicit Recommended/Open/Deferred entries. **Implementation:** not certified against this revision; see the roadmap.
 
+### GAME30 implementation and owner decision — Shop presentation
+
+The private Cash Shop uses exact existing ManualShopModel quotations with current/next effects and visible Buy 1 / Buy 10 / Max results. Factory purchases stay in Factory; permanent Stardust purchases remain separate. No new prices, effects or upgrade ranges are introduced. [Implementation and verification](game30/README.md).
+
+**Owner-approved retirement:** Dropper, Adder and Multiplier systems are retired from the new Miner/Polisher/Refiner factory design. Their private Shop/Factory controls and purchase entry points are blocked. Original untagged legacy gameplay remains functional; historical records are preserved without conversion or refunds. Dropper output and Multiplier duplication are already inactive in private mode. Historical Adder-derived Stone value still affects private saves: changing it would reprice established resources, so its removal is explicitly deferred pending a separate economy decision. Captured Furnace values must not be rewritten.
+
 ### Decision 1 — Unlock Miner upgrade
 
 - **Exact cash cost:** $100 Cash. This unlock is separate from the $100 purchase of a Tier 1 Miner. Factory Purchase Discount does not reduce the shop unlock fee.

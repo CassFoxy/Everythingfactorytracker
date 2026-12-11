@@ -2233,7 +2233,7 @@ function updateUI(){
     document.getElementById("dropperProduction").textContent =
         formatNumber(save.droppers, 0) + (save.droppers === 1 ? " Dropper running" : " Droppers running");
     for(const [id, cost] of [["buyDropper", getDropperCost()], ["buyAdder", getAdderCost()], ["buyMultiplier", getMultiplierCost()]]){
-        document.getElementById(id).disabled = save.cash < cost;
+        document.getElementById(id).disabled = isMinerDevelopment() || save.cash < cost;
     }
 
     save.factoryLevel = getFactoryLevelFromXP(save.factoryXP);
@@ -2516,6 +2516,8 @@ if(
 
 }
 
+if(typeof ShopView!=="undefined"){try{ShopView.render();}catch(error){console.warn("Shop presentation unavailable",error);}}
+
 }
 
 function startGameplay(){
@@ -2587,6 +2589,7 @@ document.getElementById("mineButton")
 
           document.getElementById("buyAdder")
 .onclick = function(){
+    if(isMinerDevelopment() || pendingDevelopmentWrite) return;
 
     const cost =
         getAdderCost();
@@ -4433,10 +4436,11 @@ function buyDevelopmentShopUpgrade(id,mode=1){
         const q=ManualShopModel.quote(id,next.shop[id],mode,next.cash);
         if(!q.levels)throw Error(next.shop[id]===ManualShopModel.definitions[id].max?"Max Level":"Insufficient Cash");
         next.cash=q.remaining;next.shop[id]=q.target;
-        feedback.message=ManualShopModel.definitions[id].name+" +"+q.levels+" levels · $"+q.cost.toLocaleString("en-US")+" saved.";
+        feedback.message=ManualShopModel.definitions[id].name+" +"+q.levels+" levels · Level "+q.target+" · $"+q.cost.toLocaleString("en-US",{maximumFractionDigits:20})+" spent. Purchase saved.";
     },feedback);
 }
 function renderDevelopmentShop(){
+    if(typeof ShopView!=="undefined") return;
     for(const [id,d] of Object.entries(ManualShopModel.definitions)){
         document.getElementById(id+"Card").hidden=!isMinerDevelopment();
         if(!isMinerDevelopment())continue;
@@ -4714,6 +4718,7 @@ function renderDevelopmentMiner(){
     document.getElementById("legacyModeNotice").hidden = active;
     document.getElementById("legacyDropperOverview").hidden = active;
     document.getElementById("dropperCard").hidden = active;
+    document.getElementById("adderCard").hidden = active;
     document.getElementById("multiplierCard").hidden = active;
     if(!active) return;
     const miner = save.factory.miners.find(item => item.id === selectedDevelopmentMinerId) ||
