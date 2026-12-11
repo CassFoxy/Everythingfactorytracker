@@ -2219,6 +2219,7 @@ document.getElementById(
 }
 
 function updateUI(){
+    if(typeof FurnaceView!=="undefined"){try{FurnaceView.render();}catch(error){console.warn("Furnace presentation unavailable",error);}}
     if(typeof InventoryView!=="undefined")InventoryView.render();
     document.getElementById("achievementsButton").hidden = !AchievementModel.revealed(save);
     if(document.getElementById("achievementsModal").style.display === "block") buildAchievementsMenu();
@@ -3177,7 +3178,8 @@ function closeAchievements(){
     else document.getElementById("achievementsModal").style.display="none";
 }
 
-function openFurnace(){
+function openFurnace(hint){
+    if(typeof FurnaceView!=="undefined"){FurnaceView.open(hint);return;}
 
     buildFurnaceMenu();
 
@@ -3189,6 +3191,7 @@ function openFurnace(){
 }
 
 function closeFurnace(){
+    if(typeof FurnaceView!=="undefined"){FurnaceView.close();return;}
 
     document.getElementById(
         "furnaceModal"
@@ -3395,10 +3398,12 @@ document.getElementById(
         "smeltConfirmModal"
     ).style.display =
         "block";
+        if(typeof FurnaceView!=="undefined")FurnaceView.capture(percent);
 
 }
 
 function confirmSmelt(){
+    if(typeof FurnaceView!=="undefined"&&!FurnaceView.validateConfirmation())return false;
     if(hasCanonicalFurnace()) return confirmCanonicalSmelt();
     if(isMinerDevelopment() && pendingSmelt.kind === "polished") return confirmDevelopmentPolishedSmelt();
     if(isMinerDevelopment()){
@@ -3459,6 +3464,7 @@ updateFactoryLevel();
 }
 
           function closeSmeltConfirm(){
+    if(typeof FurnaceView!=="undefined")FurnaceView.cancelled();
 
     document.getElementById(
         "smeltConfirmModal"
@@ -3468,6 +3474,7 @@ updateFactoryLevel();
 }
 
           function buildFurnaceMenu(){
+    if(typeof FurnaceView!=="undefined"){FurnaceView.render(true);return;}
     if(hasCanonicalFurnace()) return buildCanonicalFurnaceMenu();
 
     const container =
@@ -3903,6 +3910,7 @@ function prepareCanonicalSmelt(selection,percent){
         for(const [id,value] of [["confirmAmount",amount],["confirmValue",quote.value],["confirmTotal",quote.total]])
             document.getElementById(id).textContent=polishedCashText(value);
         document.getElementById("smeltConfirmModal").style.display="block";
+        if(typeof FurnaceView!=="undefined")FurnaceView.capture(percent);
         return true;
     }catch(error){document.getElementById("furnaceFeedback").textContent=error.message;return false;}
 }
@@ -3922,6 +3930,7 @@ function setCanonicalFurnacePreference(key,value){
     },{message:"Furnace preference saved. Reserved work is unchanged."});
 }
 function renderCanonicalFurnace(){
+    if(typeof FurnaceView!=="undefined"&&document.getElementById("furnaceModal").style.display==="block")FurnaceView.status();
     if(!hasCanonicalFurnace()) return;
     const f=save.factory.furnace,c=f.cycle,dev=developerFurnaceEnabled();
     document.getElementById("moderniseFurnace").hidden=true;
@@ -4271,6 +4280,7 @@ function prepareDevelopmentSmelt(key, percent){
         document.getElementById("confirmValue").textContent = quote.value.toLocaleString();
         document.getElementById("confirmTotal").textContent = quote.total.toLocaleString();
         document.getElementById("smeltConfirmModal").style.display = "block";
+        if(typeof FurnaceView!=="undefined")FurnaceView.capture(percent);
         return true;
     }catch(error){
         document.getElementById("devFeedback").textContent = error.message;
@@ -4335,6 +4345,7 @@ function prepareDevelopmentPolishedSmelt(selection, percent){
         document.getElementById("confirmValue").textContent = polishedCashText(quote.value);
         document.getElementById("confirmTotal").textContent = polishedCashText(quote.total);
         document.getElementById("smeltConfirmModal").style.display = "block";
+        if(typeof FurnaceView!=="undefined")FurnaceView.capture(percent);
         return true;
     }catch(error){ document.getElementById("furnaceFeedback").textContent = error.message; return false; }
 }

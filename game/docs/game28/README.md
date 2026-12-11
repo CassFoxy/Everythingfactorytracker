@@ -43,3 +43,5 @@ Screenshots below are genuine Chromium captures using controlled fixtures, inclu
 Additional states: [fresh](fresh-1920x1080.webp), [Materials](materials-1920x1080.webp), [Pickaxes](pickaxes-1920x1080.webp), [reserved and pending work](reservations-1280x720.webp).
 
 Deferred: capacity, additional sorting/filtering, mutations/relics, new processing shortcuts and public V2 migration. No rewards or new gameplay have been activated.
+
+GAME29 extends Furnace navigation with a transient full-metadata highlight hint. The Furnace independently revalidates stock and quotes; navigation still does not set a saved selection or consume input. See [Furnace integration](../game29/README.md).

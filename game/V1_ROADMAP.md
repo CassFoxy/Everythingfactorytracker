@@ -2516,7 +2516,9 @@ Allow easy inspection of current save/state during development.
 ## V1-226 — Furnace Interface
 
 **Priority:** P4
-**Status:** 🟠 IN PROGRESS
+**Status:** ✅ COMPLETE — GAME29 current-mode Furnace UI
+
+Catalogue-driven available stock, separate historical cohorts, authoritative percentage quotes, guarded confirmation, captured-cycle status and existing automation navigation are implemented. Canonical, inherited private and untagged legacy capabilities remain distinct. No broader V1-082 processing rules or public V2 migration are activated. See [implementation and seven-viewport evidence](docs/game29/README.md).
 
 ---
 

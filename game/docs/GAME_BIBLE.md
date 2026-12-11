@@ -7894,3 +7894,7 @@ The table below refers only to the existence of the document framework and reser
 
 
 **GAME26 cosmetic boundary:** Sound is disabled by default and requires a user gesture. Separate versioned browser preferences control volume, Standard/Reduced/Off feedback, particles and celebrations; system reduced motion takes priority. Gameplay saves, RNG, rewards and notification order are unchanged. Audio follows committed GAME24/GAME25 hooks, with bounded voices, throttling and no hidden-tab backlog. [Interfaces, persistence and verification](game26/README.md).
+
+### GAME29 implementation note — Furnace interface
+
+GAME29 completes the bounded V1-226 UI02 Furnace view: catalogue-driven available stock, historical cohort details, percentage/quantity quotes, guarded confirmation, captured-cycle status and navigation to existing automation controls. Canonical, inherited private and untagged legacy capabilities remain distinct. Inventory metadata hints never reserve resources. No Reference E formula, V1-082 processing rule, reward or save-schema change is activated. [Implementation and visual verification](game29/README.md).

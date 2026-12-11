@@ -190,8 +190,7 @@
         throw Error("This cohort is not eligible for another pass.");
       close();
       if (target === "furnace") {
-        openFurnace();
-        $("furnaceModal").querySelector(".close-button").focus();
+        openFurnace(key);
       } else if (target === "pickaxes") openDevelopmentPickaxes();
       else {
         TEFIUI.selectFactory(target);
