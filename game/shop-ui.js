@@ -236,15 +236,12 @@
             quote,
             o.reason ? o.reason + (o.levels ? " · " + detail : "") : detail,
           );
+          // Chromium may blur a disabled button synchronously.
+          if (o.reason && document.activeElement === button)
+            c.card.focus({ preventScroll: true });
           button.disabled = !!o.reason;
           button.title = o.reason || detail;
         });
-        if (
-          c.options.some(
-            (o) => document.activeElement === o.button && o.button.disabled,
-          )
-        )
-          c.card.focus({ preventScroll: true });
       }
     for (const [id, c] of legacy) {
       c.card.hidden = dev;
