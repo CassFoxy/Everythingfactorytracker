@@ -6,7 +6,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const http = require("node:http");
 const root = path.resolve(__dirname, "../..");
-const files = new Map(["index.html", "game.js", "ores.js", "style.css", "compact-ui.css", "compact-ui.js", "notification-model.js", "notifications.js", "milestone-model.js", "milestone-ui.js", "collection-model.js", "collection-ui.js", "achievement-model.js", "achievement-ui.js", "mining-feedback-model.js", "mining-feedback.js", "factory-feedback-model.js", "factory-feedback.js", "preferences-model.js", "player-settings.js", "audio-feedback-model.js", "audio-feedback.js", "statistics-model.js", "statistics-ui.js", "inventory-view-model.js", "inventory-ui.js", "furnace-view-model.js", "furnace-ui.js", "shop-view-model.js", "shop-ui.js"].map(name =>
+const files = new Map(["index.html", "game.js", "ores.js", "style.css", "compact-ui.css", "compact-ui.js", "notification-model.js", "notifications.js", "milestone-model.js", "milestone-ui.js", "collection-model.js", "collection-ui.js", "achievement-model.js", "achievement-ui.js", "mining-feedback-model.js", "mining-feedback.js", "factory-feedback-model.js", "factory-feedback.js", "preferences-model.js", "player-settings.js", "audio-feedback-model.js", "audio-feedback.js", "statistics-model.js", "statistics-ui.js", "inventory-view-model.js", "inventory-ui.js", "furnace-view-model.js", "furnace-ui.js", "shop-view-model.js", "shop-ui.js", "factory-view-model.js", "factory-ui.js"].map(name =>
     ["/" + name, fs.readFileSync(path.join(root, name))]));
 for (const name of fs.readdirSync(path.join(root, 'assets/ui'))) {
     files.set('/assets/ui/' + name, fs.readFileSync(path.join(root, 'assets/ui', name)));
@@ -153,6 +153,84 @@ const defaults=createDefaultSave();for(const key of furnaceLegacyKeys())state[ke
 
 
 
+
+        // GAME31: use the real commands and controlled GAME25 clock.
+        for(const [width,height] of [[2560,1440],[1920,1080],[1366,768],[1280,720],[1280,600],[768,1024],[390,844]]){
+            const app=await session(null,true),{page}=app;
+            await page.setViewportSize({width,height});
+            if(width<=768)await page.emulateMedia({reducedMotion:'reduce'});
+            const view=async(key,name)=>{
+                await page.locator('#ui-factory-'+key).click();
+                await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+                assert.deepEqual(app.errors,[]);
+                assert.equal(await page.evaluate(()=>{
+                    const ids=[...document.querySelectorAll('[id]')].map(n=>n.id);
+                    return ids.length===new Set(ids).size&&document.documentElement.scrollWidth<=innerWidth&&
+                      (innerWidth<1280||document.documentElement.scrollHeight<=innerHeight);
+                }),true);
+                if(name&&process.env.TEFI_UI_SCREENSHOTS){
+                    if(width<1280)await page.locator('#ui-factory-'+key).evaluate(n=>n.scrollIntoView({block:'start'}));
+                    await page.screenshot({path:path.join(process.env.TEFI_UI_SCREENSHOTS,'game31-'+name+'-'+width+'x'+height+'.png')});
+                }
+            };
+            await view('miners',width===1366?'fresh':null);
+            assert.equal(await page.locator('.miner-slots .miner-slot').count(),5);
+            assert.equal(await page.locator('.polisher-slots .miner-slot').count(),3);
+            assert.match(await page.locator('#minerOverview').textContent(),/Power I required/);
+            await page.evaluate(()=>{
+                addDeveloperCash(1000000);buyMiningPower();unlockDevelopmentMiner();buyDevelopmentMiner(1);unlockDevelopmentMinerSlot(2);buyDevelopmentMiner(2);
+                for(const m of save.factory.miners)advanceDevelopmentMiner(m.id,testNow);
+                buyDevelopmentPolisher(1);buyDevelopmentPolisher(2);buyDevelopmentRefiner();
+                developmentCommand(n=>{n.inventory.ruby=12;n.processedInventory.polished=[PolisherModel.createPolishedLot('ruby',3,100)]});
+                const p=save.factory.polishers[0],r=save.factory.refiner;
+                setDevelopmentPolisherOre(p.id,'ruby');queueDevelopmentPolisher(p.id,8);
+                reserveDevelopmentPolisher(p.id,{kind:'queue',queueId:save.factory.polishers[0].queue[0].id},testNow);
+                setDevelopmentRefinerSelection(r.id,processedSelection(save.processedInventory.polished[0]));advanceDevelopmentRefiner(r.id,testNow);
+                testNow+=1200;updateUI();TEFINotifications.clear();
+            });
+            const bytes=()=>page.evaluate(()=>localStorage.getItem(SAVE_KEY)),before=await bytes();
+            await page.locator('#minerSlotAction2').focus();await page.keyboard.press('Enter');
+            await page.evaluate(()=>{window.card31=document.getElementById('minerSlot2');updateUI();updateUI()});
+            await page.waitForSelector('#minerSlotAction2[aria-pressed=true]');
+            assert.equal(await page.evaluate(()=>card31===document.getElementById('minerSlot2')&&document.activeElement.id==='minerSlotAction2'),true);
+            await page.locator('#minerOverview .station-jump').click();
+            assert.equal(await page.evaluate(()=>document.activeElement.id),'minerDetailTitle');
+            await page.evaluate(()=>document.querySelector('.factory-panel .ui-panel-scroll').scrollTop=0);
+            await view('miners','miners');
+            assert.match(await page.locator('#minerOverview').textContent(),/Reserved/);
+            await view('polishers');
+            await page.locator('#polisherAction1').focus();await page.keyboard.press('Enter');
+            await page.waitForSelector('#polisherAction1[aria-pressed=true]');
+            assert.equal(await page.evaluate(()=>document.activeElement.id),'polisherAction1');
+            await view('polishers',width===1920||width===390?'queue':null);
+            assert.match(await page.locator('#polisherOverview').textContent(),/Held input/);
+            await view('refiner',width===1280&&height===720?'risk':null);
+            assert.match(await page.locator('#refinerOverview').textContent(),/Dust.*Destruction/);
+            await view('furnace',width===768?'furnace':null);
+            assert.match(await page.locator('#furnaceOverview').textContent(),/Manual only/);
+            assert.equal(await bytes(),before);
+            await view('miners');
+            await page.locator('#sellMiner').click();
+            if(width===1366&&process.env.TEFI_UI_SCREENSHOTS)await page.screenshot({path:path.join(process.env.TEFI_UI_SCREENSHOTS,'game31-sale-1366x768.png')});
+            await page.evaluate(()=>{window.write31=Storage.prototype.setItem;Storage.prototype.setItem=()=>{throw Error('quota')}});
+            await page.locator('#confirmMinerSale').click();assert.equal(await bytes(),before);
+            const pending=await page.evaluate(()=>pendingDevelopmentWrite.serialized);
+            await page.evaluate(()=>{Storage.prototype.setItem=write31;retryDevelopmentWrite();retryDevelopmentWrite()});
+            assert.equal(await bytes(),pending);assert.equal(await page.evaluate(()=>document.activeElement.id),'buyMiner');
+            assert.deepEqual(app.errors,[]);await app.context.close();console.log('PASS GAME31 '+width+'x'+height+' Factory slots, read-only keyboard navigation, cycles, resale retry and focus.');
+        }
+        {
+            const app=await session(null,true),{page}=app;
+            await page.evaluate(()=>{addDeveloperCash(100000);buyDevelopmentPolisher(1);developmentCommand(n=>{n.inventory.ruby=2});const id=save.factory.polishers[0].id;setDevelopmentPolisherOre(id,'ruby');advanceDevelopmentPolisher(id,testNow);testNow+=10000;advanceDevelopmentPolisher(id,testNow);TEFIUI.selectFactory('polishers')});
+            await page.waitForFunction(()=>document.getElementById('polisherOverview').textContent.includes('Pending output'));
+            assert.equal(await page.evaluate(()=>save.processedInventory.polished.length),0);
+            await page.evaluate(()=>advanceDevelopmentPolisher(save.factory.polishers[0].id,testNow));
+            await page.locator('#polisherOverview .station-link:not(.station-jump)').click();
+            assert.equal(await page.locator('#inventoryModal').isVisible(),true);
+            assert.equal(await page.evaluate(()=>save.processedInventory.polished.length),1);
+            assert.deepEqual(app.errors,[]);await app.context.close();console.log('PASS GAME31 pending output, settlement and Inventory navigation.');
+        }
+        if(process.env.TEFI_SMOKE_SCOPE==='game31')return;
 
         // GAME30: existing purchase commands with exact, cached presentation.
         for(const [width,height] of [[2560,1440],[1920,1080],[1366,768],[1280,720],[1280,600],[768,1024],[390,844]]){

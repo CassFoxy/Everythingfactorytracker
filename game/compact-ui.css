@@ -1526,3 +1526,56 @@ html[data-feedback=reduced] .progress-fill, html[data-feedback=off] .progress-fi
 @media(max-width:600px) { .furnace-overview > .ui-machine-art { width:48px;height:48px; } .furnace-stock-card { padding-left:52px; } .furnace-stock-card > .ui-icon { width:28px;height:28px; } }
 
 .furnace-overview h3 { font-size:17px; line-height:1.5; }
+
+/* GAME31 â€¢ Selected machine and live work */
+.tefi-pixel-ui .workstation {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr)) auto;
+  align-items:center;
+  clear:both;
+  gap:8px;
+  border:1px solid #88613a;
+  border-left:4px solid #dfa653;
+  border-radius:6px;
+  padding:9px;
+  background:linear-gradient(105deg,#38291c,#1a1c18 80%);
+  margin:10px 0;
+}
+.station-cell {min-width:0; overflow-wrap:anywhere}
+.station-cell small {display:block; color:#edc593; font-size:11px; margin-bottom:4px}
+.station-cell strong {display:block; color:#fff1cd; font:600 13px/1.35 ui-monospace, monospace}
+.tefi-pixel-ui .workstation .station-link {min-height:38px; width:auto; padding:6px 10px; font-size:12px; margin:0}
+.tefi-pixel-ui .miner-slot .slot-requirement {font-size:11px;color:#f4c98b}
+.slot-requirement:empty {display:none}
+.tefi-pixel-ui .miner-slot[data-selected=true] {background:linear-gradient(155deg,#49361d,#1b2017)}
+.tefi-pixel-ui .miner-slot[data-selected=true] button {background:#354b29; border-color:#a7cf73; color:#ebffd5}
+.tefi-pixel-ui .miner-slot button:focus-visible,.station-link:focus-visible {outline:3px solid #ffe2a2;outline-offset:2px}
+.tefi-pixel-ui .miner-slot .ui-machine-art {max-height:108px;max-width:108px;margin:auto}
+.tefi-pixel-ui .polisher-slots .ui-machine-art {width:min(100%,96px)}
+.tefi-pixel-ui .miner-slot .ui-slot-state span {color:inherit;font-size:11px}
+.tefi-pixel-ui .miner-slot[data-ui-state=processing] .ui-slot-state {color:#eac489}
+.tefi-pixel-ui [data-shortfall=true]::after {content:" Â· Need Cash";font-size:11px}
+.tefi-pixel-ui :is(#minerResaleStatus,#polisherResaleStatus,#refinerResaleStatus) {padding:8px; border-top:1px solid #77522f; color:#f0cf9d}
+#furnaceOverview {grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:1400px) {
+ .tefi-pixel-ui .workstation {gap:5px;padding:6px}
+ .station-cell strong {font-size:12px}
+}
+@media(max-width:600px) {
+ .tefi-pixel-ui .workstation {grid-template-columns:repeat(3,minmax(0,1fr))}
+ .tefi-pixel-ui .workstation .station-link {grid-column:1/-1;min-height:44px}
+ .tefi-pixel-ui .miner-slot button {min-height:44px}
+}
+
+.tefi-pixel-ui .workstation:has(.station-jump:not([hidden])) {grid-template-columns:repeat(3,minmax(0,1fr)) auto auto}
+.tefi-pixel-ui :is(#minerDetailTitle,#polisherDetailTitle):focus-visible {outline:2px solid #efc57a;outline-offset:2px}
+.tefi-pixel-ui .station-jump[hidden] {display:none}
+@media(max-width:1400px) {
+ .tefi-pixel-ui .workstation:has(.station-jump:not([hidden])) {grid-template-columns:repeat(6,minmax(0,1fr))}
+ .workstation:has(.station-jump:not([hidden])) .station-cell {grid-column:span 2}
+ .tefi-pixel-ui .workstation:has(.station-jump:not([hidden])) .station-link {grid-column:span 3}
+}
+@media(min-width:1100px) and (max-height:800px) {
+ .tefi-pixel-ui .miner-slots .miner-slot .ui-machine-art {max-width:60px;max-height:60px}
+ .tefi-pixel-ui .workstation .station-link {min-height:32px}
+}

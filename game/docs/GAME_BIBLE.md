@@ -5472,6 +5472,10 @@ Purchase handlers must enforce affordability, owned levels, caps and prerequisit
 
 **Design status:** Defined except explicit Recommended/Open/Deferred entries. **Implementation:** not certified against this revision; see the roadmap.
 
+**GAME31 implementation.** The [Factory dashboard](game31/README.md) manages five Miner slots, three Polisher slots, one Refiner and the existing Furnace through UI02. Selection is temporary. Captured processing effects govern the work in progress. Resolved output remains unavailable until settlement. Details, Shop and Inventory links are read-only navigation. Physical placement and conveyors remain outside this interface.
+
+GAME30 retirement still applies in private play. Historical Adder ownership and Stone pricing remain unchanged pending an economy decision. Legacy engine removal is separate work.
+
 V1 uses independent machine entities with stable identity, slot, tier, investment and processing state. Miner ≤5, Polisher ≤3, Refiner ≤1, and one permanent Furnace. Reuse working persistence and processing where compatible; the old counter-based effects are legacy behavior only. Grid integration is a separate dependent task, not a reason to invent conveyor rules.
 
 ### Decision 6 — Miner V1 maximum tier
