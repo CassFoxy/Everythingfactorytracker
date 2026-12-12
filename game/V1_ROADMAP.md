@@ -861,7 +861,7 @@ Players should clearly understand:
 * Requirements.
 
 
-GAME18 manual Shop feedback covers successful purchases, affordability, caps, precision and pending writes.
+GAME18 manual Shop feedback covers successful purchases, affordability, caps, precision and pending writes. GAME30 adds visible exact bulk-quote details, stale-quote review, actual committed levels/cost feedback and short-height accessibility. Legacy purchases retain their existing autosave semantics; no new reward or accounting path is added.
 
 ---
 
@@ -2495,7 +2495,9 @@ Allow easy inspection of current save/state during development.
 ## V1-223 — Shop Interface
 
 **Priority:** P4
-**Status:** ⚪ NOT STARTED
+**Status:** 🟢 COMPLETE — GAME30 bounded Shop interface and private legacy retirement
+
+Existing private Cash upgrades have exact model-backed bulk quotes, current/next effects and accessible UI02 cards. Legacy controls retain their original untagged mode; Dropper/Adder/Multiplier purchases and cards are retired in private gameplay by owner decision. Historical Adder-derived Stone repricing remains a separate economy decision. Stardust interface redesign and broader Shop progression are outside this ticket. See [GAME30](docs/game30/README.md).
 
 ---
 

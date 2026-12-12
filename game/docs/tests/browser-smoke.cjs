@@ -6,7 +6,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const http = require("node:http");
 const root = path.resolve(__dirname, "../..");
-const files = new Map(["index.html", "game.js", "ores.js", "style.css", "compact-ui.css", "compact-ui.js", "notification-model.js", "notifications.js", "milestone-model.js", "milestone-ui.js", "collection-model.js", "collection-ui.js", "achievement-model.js", "achievement-ui.js", "mining-feedback-model.js", "mining-feedback.js", "factory-feedback-model.js", "factory-feedback.js", "preferences-model.js", "player-settings.js", "audio-feedback-model.js", "audio-feedback.js", "statistics-model.js", "statistics-ui.js", "inventory-view-model.js", "inventory-ui.js", "furnace-view-model.js", "furnace-ui.js"].map(name =>
+const files = new Map(["index.html", "game.js", "ores.js", "style.css", "compact-ui.css", "compact-ui.js", "notification-model.js", "notifications.js", "milestone-model.js", "milestone-ui.js", "collection-model.js", "collection-ui.js", "achievement-model.js", "achievement-ui.js", "mining-feedback-model.js", "mining-feedback.js", "factory-feedback-model.js", "factory-feedback.js", "preferences-model.js", "player-settings.js", "audio-feedback-model.js", "audio-feedback.js", "statistics-model.js", "statistics-ui.js", "inventory-view-model.js", "inventory-ui.js", "furnace-view-model.js", "furnace-ui.js", "shop-view-model.js", "shop-ui.js"].map(name =>
     ["/" + name, fs.readFileSync(path.join(root, name))]));
 for (const name of fs.readdirSync(path.join(root, 'assets/ui'))) {
     files.set('/assets/ui/' + name, fs.readFileSync(path.join(root, 'assets/ui', name)));
@@ -154,6 +154,51 @@ const defaults=createDefaultSave();for(const key of furnaceLegacyKeys())state[ke
 
 
 
+        // GAME30: existing purchase commands with exact, cached presentation.
+        for(const [width,height] of [[2560,1440],[1920,1080],[1366,768],[1280,720],[1280,600],[768,1024],[390,844]]){
+            const app=await session(null,true),{page}=app;await page.setViewportSize({width,height});
+            assert.equal(await page.evaluate(()=>typeof ShopView),'object');
+            await page.evaluate(()=>addDeveloperCash(10000));await page.locator('#ui-shop-mining').click();
+            const capture=async name=>{if(process.env.TEFI_UI_SCREENSHOTS)await page.screenshot({path:path.join(process.env.TEFI_UI_SCREENSHOTS,'game30-'+name+'-'+width+'x'+height+'.png')});};
+            for(const id of ['miningPower','miningLuck','miningDuplication']){
+                const expected=await page.evaluate(id=>ManualShopModel.quote(id,save.shop[id],10,save.cash),id);
+                assert.match(await page.locator('#'+id+'Quote10').textContent(),new RegExp('0 → '+expected.target));
+                assert.match(await page.locator('#'+id+'Quote10').textContent(),new RegExp(String(expected.levels)+' levels'));
+            }
+            await capture('quotes');const target=await page.evaluate(()=>ManualShopModel.quote('miningPower',0,10,save.cash).target);await page.locator('#buyMiningPower10').focus();await page.keyboard.press('Enter');
+            assert.equal(await page.evaluate(()=>save.shop.miningPower),target);assert.match(await page.locator('#shopFeedback').textContent(),/Level.*spent/);assert.equal(await page.locator('#shopFeedback').isVisible(),true);assert.equal(await page.evaluate(()=>document.activeElement.id),'miningPowerCard');
+            const snapshot=await page.evaluate(()=>{const b=document.getElementById('buyMiningLuck'),n=ShopView.snapshot().renders;updateUI();updateUI();ShopView.render();return [n,ShopView.snapshot().renders,b===document.getElementById('buyMiningLuck')];});assert.deepEqual(snapshot,[snapshot[0],snapshot[0],true]);
+            await page.evaluate(()=>addDeveloperCash(10000));await page.locator('#buyMiningLuck').click();assert.equal(await page.evaluate(()=>save.shop.miningLuck),1);assert.equal(await page.evaluate(()=>document.activeElement.id),'buyMiningLuck');
+            await page.locator('#ui-shop-machines').click();for(const id of ['dropperCard','adderCard','multiplierCard'])assert.equal(await page.locator('#'+id).isVisible(),false);
+            await page.locator('#ui-shop-mining').click();await page.emulateMedia({reducedMotion:'reduce'});await capture('purchased');
+            assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+            if(width>=1280)assert.equal(await page.evaluate(()=>document.documentElement.scrollHeight<=innerHeight),true);
+            assert.equal(await page.evaluate(()=>{const ids=[...document.querySelectorAll('[id]')].map(n=>n.id);return ids.length===new Set(ids).size}),true);
+            await page.reload();assert.equal(await page.evaluate(()=>save.shop.miningPower),target);assert.equal(await page.evaluate(()=>save.shop.miningLuck),1);
+            assert.deepEqual(app.errors,[]);await app.context.close();console.log('PASS GAME30 '+width+'x'+height+': quotes, bulk purchase, focus/cache, retirement, reload, reduced motion and fit.');
+        }
+        {
+            const app=await session(null,true),{page}=app;await page.evaluate(()=>addDeveloperCash(1000));await page.locator('#ui-shop-mining').click();const before=await page.evaluate(()=>JSON.stringify(save));
+            await page.evaluate(()=>{window.write30=Storage.prototype.setItem;Storage.prototype.setItem=()=>{throw Error('quota')};});await page.locator('#buyMiningPower10').click();
+            assert.equal(await page.evaluate(()=>JSON.stringify(save)),before);assert.doesNotMatch(await page.locator('#shopFeedback').textContent(),/spent/);
+            await page.evaluate(()=>ShopView.render());assert.match(await page.locator('#miningPowerQuote').textContent(),/Save pending Retry/);const pending=await page.evaluate(()=>pendingDevelopmentWrite.serialized);await page.evaluate(()=>retryDevelopmentWrite());assert.equal(await page.evaluate(()=>pendingDevelopmentWrite.serialized),pending);
+            await page.evaluate(()=>{Storage.prototype.setItem=write30;retryDevelopmentWrite();});assert.equal(await page.evaluate(()=>JSON.stringify(save)),pending);assert.equal(await page.evaluate(()=>retryDevelopmentWrite()),false);
+            await page.evaluate(()=>{addDeveloperCash(10000);save.cash=100000;});const level=await page.evaluate(()=>save.shop.miningPower);await page.locator('#buyMiningPower').click();assert.equal(await page.evaluate(()=>save.shop.miningPower),level);assert.match(await page.locator('#shopFeedback').textContent(),/changed.*review/i);
+            await page.locator('#buyMiningPower').click();assert.equal(await page.evaluate(()=>save.shop.miningPower),level+1);
+            await page.evaluate(()=>document.getElementById('buyMiningPower').dispatchEvent(new MouseEvent('click',{bubbles:true,detail:2})));assert.equal(await page.evaluate(()=>save.shop.miningPower),level+1);
+            await page.evaluate(()=>developmentCommand(n=>{n.shop.miningPower=74;n.cash=1e15;}));assert.match(await page.locator('#miningPowerQuote10').textContent(),/1 level.*74 → 75/);await page.locator('#buyMiningPower10').click();assert.match(await page.locator('#miningPowerStatus').textContent(),/75 \/ 75/);assert.equal(await page.locator('#buyMiningPower').isDisabled(),true);
+            await page.evaluate(()=>{prepareDevelopmentRebirth();confirmDevelopmentRebirth();});assert.equal(await page.evaluate(()=>save.shop.miningPower),0);assert.match(await page.locator('#miningPowerQuote').textContent(),/Insufficient Cash/);
+            assert.deepEqual(app.errors,[]);await app.context.close();console.log('PASS GAME30 failure, exact retry, stale quote, repeated activation, cap and Rebirth.');
+        }
+        {
+            const app=await session(null,true),{page}=app;await page.evaluate(()=>developmentCommand(n=>{n.cash=10000;n.adders=3;n.multipliers=2;n.factoryXP=100000;}));
+            await page.locator('#ui-shop-machines').click();for(const id of ['dropperCard','adderCard','multiplierCard','legacyDropperOverview'])assert.equal(await page.locator('#'+id).isVisible(),false);const before=await page.evaluate(()=>JSON.stringify(save));await page.evaluate(()=>{for(const id of ['buyDropper','buyAdder','buyMultiplier'])document.getElementById(id).onclick();produceStone();});assert.equal(await page.evaluate(()=>JSON.stringify(save)),before);assert.equal(await page.evaluate(()=>save.stoneValue),4);
+            await page.reload();assert.equal(await page.evaluate(()=>save.adders),3);assert.equal(await page.evaluate(()=>save.multipliers),2);assert.deepEqual(app.errors,[]);await app.context.close();
+            const old=await session(JSON.stringify({cash:100000,factoryXP:100000,factoryLevel:1,droppers:1,adders:1,multipliers:1}));
+            for(const id of ['dropper','adder','multiplier']){const key=id==='multiplier'?'multipliers':id+'s';const cost=await old.page.evaluate(id=>({dropper:getDropperCost,adder:getAdderCost,multiplier:getMultiplierCost})[id](),id);const previous=await old.page.evaluate(key=>[save.cash,save[key]],key);await old.page.locator('#buy'+id[0].toUpperCase()+id.slice(1)).click();assert.deepEqual(await old.page.evaluate(key=>[save.cash,save[key]],key),[previous[0]-cost,previous[1]+1]);}
+            assert.equal(await old.page.locator('#miningPowerCard').isVisible(),false);assert.match(await old.page.locator('#shopModeSummary').textContent(),/Legacy/);assert.deepEqual(old.errors,[]);await old.context.close();console.log('PASS GAME30 private restrictions, historical ownership/Stone value and legacy costs/purchases.');
+        }
+        if(process.env.TEFI_SMOKE_SCOPE==='game30')return;
         // GAME29: existing Furnace commands behind a cached, mode-aware interface.
         for(const [width,height] of [[2560,1440],[1920,1080],[1366,768],[1280,720],[1280,600],[768,1024],[390,844]]){
             const app=await session(null,true),{page}=app;await page.setViewportSize({width,height});

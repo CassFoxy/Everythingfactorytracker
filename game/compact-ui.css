@@ -811,6 +811,22 @@ summary .ui-icon {
   text-align: left;
   margin: 5px 0;
 }
+/* GAME30: exact quotations remain visible and scroll inside the existing Shop. */
+.tefi-pixel-ui .shop-upgrade { min-width: 0; border-left: 3px solid var(--ui-copper, #a96b39); }
+.tefi-pixel-ui .shop-upgrade:focus { outline: 2px solid #efc178; outline-offset: -3px; }
+.tefi-pixel-ui .shop-upgrade .shop-description { color: #c6bda9; line-height: 1.4; }
+.tefi-pixel-ui .shop-upgrade .shop-effects { color: #f1d5a0; line-height: 1.5; overflow-wrap: anywhere; }
+.tefi-pixel-ui .shop-upgrade .shop-availability { color: #a8d88f; font-size: 11px; }
+.tefi-pixel-ui .shop-upgrade[data-shop-state="unavailable"] .shop-availability { color: #e8bf8b; }
+.shop-level-progress { width: 100%; height: 6px; accent-color: #91b65d; }
+.tefi-pixel-ui .shop-row.shop-upgrade > .shop-quote-list { display: grid; gap: 5px; }
+.shop-quote-row { display: grid; grid-template-columns: 102px minmax(0,1fr); align-items: center; gap: 8px; padding: 5px 0; border-top: 1px solid #635038; }
+.tefi-pixel-ui .shop-quote-row button { min-height: 40px; width: 100%; white-space: normal; line-height: 1.3; }
+.shop-quote { font-size: 11px; line-height: 1.5; color: #e0d2b5; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.tefi-pixel-ui .shop-mode-summary { font-size: 11px; line-height: 1.4; overflow-wrap: anywhere; }
+.tefi-pixel-ui .section-heading #shopFeedback:not(:empty) { display: block; max-height: 4.5em; overflow: auto; color: #e5cf9c; font-size: 12px; line-height: 1.5; }
+.tefi-pixel-ui .shop-legacy-summary { color: #f1d5a0; overflow-wrap: anywhere; }
+.shop-legacy .shop-action > .price { display: none; }
 .ui-machine-art + .ui-machine-art {
   display: none;
 }
