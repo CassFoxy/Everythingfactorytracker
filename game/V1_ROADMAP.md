@@ -2481,14 +2481,18 @@ Allow easy inspection of current save/state during development.
 ## V1-221 — Factory Interface
 
 **Priority:** P4
-**Status:** ⚪ NOT STARTED
+**Status:** ✅ COMPLETE for existing dashboard machines (GAME31)
+
+The private Factory now shows ownership, prerequisites, work status and transaction controls for Miners, Polishers, the Refiner and the existing GAME29 Furnace. See [GAME31](docs/game31/README.md).
 
 ---
 
 ## V1-222 — Building Selection Interface
 
 **Priority:** P4
-**Status:** ⚪ NOT STARTED
+**Status:** ✅ COMPLETE for existing dashboard machines (GAME31)
+
+Players can select owned Miner and Polisher slots, inspect singleton machines and return to a valid control after resale. World selection, placement and conveyors remain deferred.
 
 ---
 

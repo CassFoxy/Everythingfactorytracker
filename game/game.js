@@ -4172,6 +4172,9 @@ function retryDevelopmentWrite(){
     publishDevelopmentState(next);
     if(feedback){
         document.getElementById("devFeedback").textContent = feedback.message;
+        if(feedback.minerSale || feedback.polisherSale || feedback.refinerSale){
+            try{ globalThis.FactoryView?.afterSale(feedback); }catch(error){ console.warn("Factory focus unavailable",error); }
+        }
         if(feedback.minerSale) document.getElementById("minerFeedback").textContent = feedback.message;
         if(feedback.rebirth) document.getElementById("rebirthFeedback").textContent = feedback.message;
         if(feedback.shop) document.getElementById("shopFeedback").textContent = feedback.message;
@@ -4698,13 +4701,18 @@ function renderDevelopmentMinerSlots(selectedId){
         const button = document.getElementById(slot === 1 ? "buyMiner" : "minerSlotAction" + slot);
         const status = document.getElementById("minerSlotStatus" + slot);
         const card = document.getElementById("minerSlot" + slot);
-        card.dataset.selected = String(miner?.id === selectedId);
-        const price = unlocked ? MinerCandidateModel.getMinerPrice(0) : MinerCandidateModel.getSlotPrice(slot, 0);
-        status.textContent = miner ? "Tier " + miner.tier + " · Luck " + miner.oreLuckLevel : unlocked ? "Vacant · $" + formatCash(price) : "Locked · $" + formatCash(price);
-        button.textContent = miner ? (miner.id === selectedId ? "Selected" : "Manage") : unlocked ? "Buy Miner · $" + formatCash(price) : "Unlock · $" + formatCash(price);
-        button.disabled = miner ? false : save.cash < price || (unlocked && !save.shop.minerUnlocked);
-        button.title = miner ? miner.id : "Slot " + slot + " · $" + price.toLocaleString("en-US") + (unlocked && !save.shop.minerUnlocked ? " · Requires Unlock Miners" : "");
-        button.onclick = miner ? () => selectDevelopmentMiner(miner.id) : unlocked ? () => buyDevelopmentMiner(slot) : () => unlockDevelopmentMinerSlot(slot);
+        // Only the progress bar needs a clock refresh. Keep the focused control intact.
+        const slotKey = JSON.stringify([miner?.id, miner?.tier, miner?.oreLuckLevel, selectedId, unlocked, save.shop.minerUnlocked, !miner && save.cash]);
+        if(button.dataset.slotKey !== slotKey){
+            button.dataset.slotKey = slotKey;
+            card.dataset.selected = String(miner?.id === selectedId);
+            const price = unlocked ? MinerCandidateModel.getMinerPrice(0) : MinerCandidateModel.getSlotPrice(slot, 0);
+            status.textContent = miner ? "Tier " + miner.tier + " · Luck " + miner.oreLuckLevel : unlocked ? "Vacant · $" + formatCash(price) : "Locked · $" + formatCash(price);
+            button.textContent = miner ? (miner.id === selectedId ? "Selected" : "Manage") : unlocked ? "Buy Miner · $" + formatCash(price) : "Unlock · $" + formatCash(price);
+            button.disabled = miner ? false : save.cash < price || (unlocked && !save.shop.minerUnlocked);
+            button.title = miner ? miner.id : "Slot " + slot + " · $" + price.toLocaleString("en-US") + (unlocked && !save.shop.minerUnlocked ? " · Requires Unlock Miners" : "");
+            button.onclick = miner ? () => selectDevelopmentMiner(miner.id) : unlocked ? () => buyDevelopmentMiner(slot) : () => unlockDevelopmentMinerSlot(slot);
+        }
         const c = miner?.cycle;
         document.getElementById("minerSlotProgress" + slot).value = c ? Math.max(0, Math.min(100, (Date.now() - c.startedAtMs) / c.durationMs * 100)) : 0;
         document.getElementById("minerSlotProgress" + slot).hidden = !miner;
@@ -5005,10 +5013,15 @@ function renderDevelopmentPolishers(){
     const m=all.find(m=>m.id===selectedDevelopmentPolisherId)||all[0];selectedDevelopmentPolisherId=m?.id||null;
     for(let slot=1;slot<=3;slot++){
         const p=all.find(m=>m.slot===slot),button=document.getElementById("polisherAction"+slot),status=document.getElementById("polisherSlotStatus"+slot);
-        status.textContent=p ? "Tier "+p.tier+" · "+(p.selectedOreId||"Unselected")+" · "+(p.cycle?.phase||"Idle") : "Empty · $"+PolisherCandidateModel.getPurchasePrice(slot,0).toLocaleString();
-        button.textContent=p ? p.id===m?.id ? "Selected" : "Manage" : "Buy Polisher";
-        button.disabled=p ? p.id===m?.id : save.cash<PolisherCandidateModel.getPurchasePrice(slot,0);
-        button.onclick=()=>p ? selectDevelopmentPolisher(p.id) : buyDevelopmentPolisher(slot);
+        // Only the progress bar needs a clock refresh. Keep the focused control intact.
+        const slotKey = JSON.stringify([p?.id,p?.tier,p?.selectedOreId,p?.cycle?.phase,m?.id,!p && save.cash]);
+        if(button.dataset.slotKey !== slotKey){
+            button.dataset.slotKey = slotKey;
+            status.textContent=p ? "Tier "+p.tier+" · "+(p.selectedOreId||"Unselected")+" · "+(p.cycle?.phase||"Idle") : "Empty · $"+PolisherCandidateModel.getPurchasePrice(slot,0).toLocaleString();
+            button.textContent=p ? p.id===m?.id ? "Selected" : "Manage" : "Buy Polisher";
+            button.disabled=p ? false : save.cash<PolisherCandidateModel.getPurchasePrice(slot,0);
+            button.onclick=()=>p ? selectDevelopmentPolisher(p.id) : buyDevelopmentPolisher(slot);
+        }
         const progress=document.getElementById("polisherSlotProgress"+slot);
         progress.value=p?.cycle ? Math.max(0,Math.min(100,100*(Date.now()-p.cycle.startedAtMs)/p.cycle.durationMs)) : 0;
     }
@@ -5283,7 +5296,7 @@ function confirmDevelopmentRefinerSale(){
             if(q.refund!==intent.refund || JSON.stringify(q.returns)!==JSON.stringify(intent.returns)) throw Error("Sale quote changed. Confirm again.");
             next.processedInventory=q.inventoryAfter;next.cash=q.cashAfter;next.factory.refiner=null;
         },{refinerSale:true,message:"Refiner sold for $"+polishedCashText(intent.refund)+". Reserved inputs returned unchanged; completed stock and Gem Dust retained."});
-        if(committed) document.getElementById("buyRefiner").focus();
+        if(committed && !globalThis.FactoryView) document.getElementById("buyRefiner").focus();
         return committed;
     }catch(error){document.getElementById("refinerFeedback").textContent=error.message;return false;}
 }

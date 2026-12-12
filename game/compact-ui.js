@@ -142,6 +142,10 @@
       tabs = {};
     function select(group, key, focus = false) {
       if (!groups[group][key]) return;
+      if (group === "factory" && selected[group] !== key) {
+        const scroll = factory.querySelector(".ui-panel-scroll");
+        if (scroll) scroll.scrollTop = 0;
+      }
       selected[group] = key;
       for (const [k, ids] of Object.entries(groups[group])) {
         for (const id of ids)
@@ -462,38 +466,7 @@
         lastIcon
           .querySelector("use")
           .setAttribute("href", asset + "icons.svg#" + (found || "stone"));
-        for (let i = 1; i <= 5; i++) {
-          const m = save.factory.miners.find((m) => m.slot === i),
-            card = $("minerSlot" + i);
-          card.dataset.uiState = m
-            ? m.cycle
-              ? "active"
-              : "idle"
-            : save.factory.minerSlots[i - 1]
-              ? "vacant"
-              : "locked";
-          card.querySelector(".ui-machine-art").classList.toggle("ui-dim", !m);
-          const state = card.dataset.uiState;
-          card
-            .querySelector(".ui-slot-state use")
-            .setAttribute(
-              "href",
-              asset + "icons.svg#" + (state === "vacant" ? "purchase" : state),
-            );
-          text(card.querySelector(".ui-slot-state span"), name(state));
-        }
-        for (let i = 1; i <= 3; i++) {
-          const card = $("polisherAction" + i).parentElement,
-            m = save.factory.polishers.find((m) => m.slot === i),
-            state = m ? (m.cycle ? "processing" : "idle") : "vacant";
-          card
-            .querySelector(".ui-slot-state use")
-            .setAttribute(
-              "href",
-              asset + "icons.svg#" + (state === "vacant" ? "purchase" : state),
-            );
-          text(card.querySelector(".ui-slot-state span"), name(state));
-        }
+        FactoryView.render();
         const stock = resources
             .filter((id) => save.inventory[id] > 0)
             .slice(0, 4)
